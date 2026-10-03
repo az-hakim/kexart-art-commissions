@@ -14,16 +14,178 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      artworks: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          featured: boolean
+          id: string
+          image_url: string
+          medium: string
+          sold: boolean
+          sort_order: number
+          title: string
+          year: number
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string
+          featured?: boolean
+          id?: string
+          image_url?: string
+          medium?: string
+          sold?: boolean
+          sort_order?: number
+          title: string
+          year?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          featured?: boolean
+          id?: string
+          image_url?: string
+          medium?: string
+          sold?: boolean
+          sort_order?: number
+          title?: string
+          year?: number
+        }
+        Relationships: []
+      }
+      commissions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          inquiry_type: string
+          message: string
+          name: string
+          notes: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          inquiry_type?: string
+          message: string
+          name: string
+          notes?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          inquiry_type?: string
+          message?: string
+          name?: string
+          notes?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          about_bio: string
+          about_title: string
+          availability: string
+          behance_url: string
+          commission_intro: string
+          contact_email: string
+          hero_eyebrow: string
+          hero_first_name: string
+          hero_intro: string
+          hero_last_name: string
+          id: number
+          instagram_url: string
+          starting_price: string
+          turnaround: string
+          updated_at: string
+        }
+        Insert: {
+          about_bio?: string
+          about_title?: string
+          availability?: string
+          behance_url?: string
+          commission_intro?: string
+          contact_email?: string
+          hero_eyebrow?: string
+          hero_first_name?: string
+          hero_intro?: string
+          hero_last_name?: string
+          id?: number
+          instagram_url?: string
+          starting_price?: string
+          turnaround?: string
+          updated_at?: string
+        }
+        Update: {
+          about_bio?: string
+          about_title?: string
+          availability?: string
+          behance_url?: string
+          commission_intro?: string
+          contact_email?: string
+          hero_eyebrow?: string
+          hero_first_name?: string
+          hero_intro?: string
+          hero_last_name?: string
+          id?: number
+          instagram_url?: string
+          starting_price?: string
+          turnaround?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_first_admin: { Args: never; Returns: boolean }
+      grant_admin_by_email: { Args: { _email: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      list_admins: {
+        Args: never
+        Returns: {
+          email: string
+          user_id: string
+        }[]
+      }
+      revoke_admin: { Args: { _user_id: string }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +312,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
