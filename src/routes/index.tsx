@@ -3,6 +3,7 @@ import heroPainting from "@/assets/hero-painting.jpg";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { siteQuery, defaultSettings } from "@/lib/site.functions";
 import { ArtworkCard } from "@/components/ArtworkCard";
+import { CommissionDetails } from "@/components/CommissionDetails";
 import { CommissionForm } from "@/components/CommissionForm";
 
 export const Route = createFileRoute("/")({
@@ -150,25 +151,7 @@ function Index() {
             <h2 className="mb-6 font-display text-4xl font-medium leading-tight">
               Let's create something together
             </h2>
-            <p className="mb-8 leading-relaxed text-muted-foreground">
-              I accept commissions for portraits, abstract pieces, and custom
-              works. Tell me about your project and I'll respond within 48
-              hours.
-            </p>
-            <div className="space-y-4 text-sm text-muted-foreground">
-              <p>
-                Availability:{" "}
-                <span className="font-medium text-foreground">Open for 2026</span>
-              </p>
-              <p>
-                Typical turnaround:{" "}
-                <span className="font-medium text-foreground">4–6 weeks</span>
-              </p>
-              <p>
-                Starting from:{" "}
-                <span className="font-medium text-foreground">$400</span>
-              </p>
-            </div>
+            <CommissionDetails st={st} />
           </div>
           <div className="fade-up-1">
             <CommissionForm />
