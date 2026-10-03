@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { CommissionForm } from "@/components/CommissionForm";
+import { CommissionDetails } from "@/components/CommissionDetails";
+import { siteQuery, defaultSettings } from "@/lib/site.functions";
 
 export const Route = createFileRoute("/commission")({
   head: () => ({
@@ -20,10 +23,13 @@ export const Route = createFileRoute("/commission")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   component: CommissionPage,
 });
 
 function CommissionPage() {
+  const { data } = useSuspenseQuery(siteQuery);
+  const st = data.settings ?? defaultSettings;
   return (
     <section className="mx-auto max-w-7xl px-6 py-20 md:px-8">
       <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-16">
@@ -32,33 +38,7 @@ function CommissionPage() {
           <h1 className="mb-6 font-display text-4xl font-medium leading-tight md:text-5xl">
             Let's create something together
           </h1>
-          <p className="mb-8 leading-relaxed text-muted-foreground">
-            I accept commissions for portraits, abstract pieces, and custom
-            works. Tell me about your project and I'll respond within 48 hours.
-          </p>
-          <div className="space-y-4 text-sm text-muted-foreground">
-            <p>
-              Availability:{" "}
-              <span className="font-medium text-foreground">Open for 2026</span>
-            </p>
-            <p>
-              Typical turnaround:{" "}
-              <span className="font-medium text-foreground">4–6 weeks</span>
-            </p>
-            <p>
-              Starting from:{" "}
-              <span className="font-medium text-foreground">$400</span>
-            </p>
-            <p>
-              Direct email:{" "}
-              <a
-                href="mailto:studio@isratart.com"
-                className="font-medium text-foreground underline underline-offset-4 hover:text-accent"
-              >
-                studio@isratart.com
-              </a>
-            </p>
-          </div>
+          <CommissionDetails st={st} showEmail />
         </div>
         <div className="fade-up-1">
           <CommissionForm />

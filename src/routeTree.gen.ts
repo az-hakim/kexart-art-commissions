@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CommissionRouteImport } from './routes/commission'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as ProcessRouteImport } from './routes/process'
+import { Route as ImgSplatRouteImport } from './routes/img.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const ProcessRoute = ProcessRouteImport.update({
   path: '/process',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImgSplatRoute = ImgSplatRouteImport.update({
+  id: '/img/$',
+  path: '/img/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/commission': typeof CommissionRoute
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
+  '/img/$': typeof ImgSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/commission': typeof CommissionRoute
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
+  '/img/$': typeof ImgSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,21 @@ export interface FileRoutesById {
   '/commission': typeof CommissionRoute
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
+  '/img/$': typeof ImgSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/commission' | '/gallery' | '/process'
+  fullPaths: '/' | '/about' | '/commission' | '/gallery' | '/process' | '/img/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/commission' | '/gallery' | '/process'
-  id: '__root__' | '/' | '/about' | '/commission' | '/gallery' | '/process'
+  to: '/' | '/about' | '/commission' | '/gallery' | '/process' | '/img/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/commission'
+    | '/gallery'
+    | '/process'
+    | '/img/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +93,7 @@ export interface RootRouteChildren {
   CommissionRoute: typeof CommissionRoute
   GalleryRoute: typeof GalleryRoute
   ProcessRoute: typeof ProcessRoute
+  ImgSplatRoute: typeof ImgSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +133,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/img/$': {
+      id: '/img/$'
+      path: '/img/$'
+      fullPath: '/img/$'
+      preLoaderRoute: typeof ImgSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +149,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommissionRoute: CommissionRoute,
   GalleryRoute: GalleryRoute,
   ProcessRoute: ProcessRoute,
+  ImgSplatRoute: ImgSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

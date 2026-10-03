@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroPainting from "@/assets/hero-painting.jpg";
-import { works } from "@/lib/works";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { siteQuery, defaultSettings } from "@/lib/site.functions";
+import { ArtworkCard } from "@/components/ArtworkCard";
+import { CommissionDetails } from "@/components/CommissionDetails";
 import { CommissionForm } from "@/components/CommissionForm";
 
 export const Route = createFileRoute("/")({
@@ -22,6 +25,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   component: Index,
 });
 
@@ -55,21 +59,24 @@ const processSteps = [
 ];
 
 function Index() {
+  const { data } = useSuspenseQuery(siteQuery);
+  const st = data.settings ?? defaultSettings;
+  const featured = data.artworks.filter((w) => w.featured);
+  const works = (featured.length ? featured : data.artworks).slice(0, 3);
   return (
     <div>
       {/* HERO */}
       <section className="mx-auto max-w-7xl px-6 pb-16 pt-8 md:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
           <div className="fade-up md:col-span-5">
-            <p className="eyebrow mb-4">Contemporary Artist</p>
+            <p className="eyebrow mb-4">{st.hero_eyebrow}</p>
             <h1 className="mb-6 font-display text-6xl font-medium leading-[1.05]">
-              Israt
+              {st.hero_first_name}
               <br />
-              <span className="font-normal italic">Rahman</span>
+              <span className="font-normal italic">{st.hero_last_name}</span>
             </h1>
             <p className="mb-8 max-w-sm text-lg leading-relaxed text-muted-foreground">
-              Abstract and contemporary works exploring identity, memory, and
-              the spaces between. Based in Dhaka, exhibited worldwide.
+              {st.hero_intro}
             </p>
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
               {stats.map((s, i) => (
@@ -110,20 +117,7 @@ function Index() {
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           {works.map((w, i) => (
-            <div key={w.title} className={i === 0 ? "fade-up-1" : i === 1 ? "fade-up-2" : "fade-up-3"}>
-              <img
-                src={w.image}
-                alt={`${w.title} — ${w.medium}`}
-                width={1024}
-                height={1024}
-                loading="lazy"
-                className="aspect-square w-full rounded-lg object-cover outline-1 -outline-offset-1 outline-black/5"
-              />
-              <p className="mt-3 font-display text-lg">{w.title}</p>
-              <p className="text-xs text-muted-foreground">
-                {w.category} · {w.year}
-              </p>
-            </div>
+            <ArtworkCard key={w.id} work={w} className={i === 0 ? "fade-up-1" : i === 1 ? "fade-up-2" : "fade-up-3"} />
           ))}
         </div>
       </section>
@@ -157,25 +151,7 @@ function Index() {
             <h2 className="mb-6 font-display text-4xl font-medium leading-tight">
               Let's create something together
             </h2>
-            <p className="mb-8 leading-relaxed text-muted-foreground">
-              I accept commissions for portraits, abstract pieces, and custom
-              works. Tell me about your project and I'll respond within 48
-              hours.
-            </p>
-            <div className="space-y-4 text-sm text-muted-foreground">
-              <p>
-                Availability:{" "}
-                <span className="font-medium text-foreground">Open for 2026</span>
-              </p>
-              <p>
-                Typical turnaround:{" "}
-                <span className="font-medium text-foreground">4–6 weeks</span>
-              </p>
-              <p>
-                Starting from:{" "}
-                <span className="font-medium text-foreground">$400</span>
-              </p>
-            </div>
+            <CommissionDetails st={st} />
           </div>
           <div className="fade-up-1">
             <CommissionForm />

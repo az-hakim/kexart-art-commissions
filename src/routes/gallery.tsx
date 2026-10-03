@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { works } from "@/lib/works";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { siteQuery } from "@/lib/site.functions";
+import { ArtworkCard } from "@/components/ArtworkCard";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -21,13 +23,16 @@ export const Route = createFileRoute("/gallery")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   component: GalleryPage,
 });
 
-const categories = ["All", "Abstract", "Portrait", "Landscape", "Minimalist"] as const;
 
 function GalleryPage() {
-  const [active, setActive] = useState<(typeof categories)[number]>("All");
+  const { data } = useSuspenseQuery(siteQuery);
+  const works = data.artworks;
+  const categories = ["All", ...Array.from(new Set(works.map((w) => w.category)))];
+  const [active, setActive] = useState("All");
   const visible = active === "All" ? works : works.filter((w) => w.category === active);
 
   return (
@@ -60,23 +65,12 @@ function GalleryPage() {
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((w, i) => (
-            <div
-              key={w.title}
+            <ArtworkCard
+              key={w.id}
+              work={w}
+              detail
               className={i % 3 === 0 ? "fade-up-1" : i % 3 === 1 ? "fade-up-2" : "fade-up-3"}
-            >
-              <img
-                src={w.image}
-                alt={`${w.title} — ${w.medium}`}
-                width={1024}
-                height={1024}
-                loading="lazy"
-                className="aspect-square w-full rounded-lg object-cover outline-1 -outline-offset-1 outline-black/5"
-              />
-              <p className="mt-3 font-display text-lg">{w.title}</p>
-              <p className="text-xs text-muted-foreground">
-                {w.category} · {w.medium} · {w.year}
-              </p>
-            </div>
+            />
           ))}
         </div>
       )}
