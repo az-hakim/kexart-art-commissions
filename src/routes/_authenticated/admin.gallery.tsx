@@ -41,7 +41,7 @@ function GalleryAdmin() {
   async function remove(w: Artwork) {
     if (!confirm(`Delete "${w.title}"?`)) return;
     const { error } = await supabase.from("artworks").delete().eq("id", w.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     if (w.image_url && !w.image_url.startsWith("/")) await supabase.storage.from("artworks").remove([w.image_url]);
     refresh();
   }
@@ -100,17 +100,17 @@ function ArtworkForm({ initial, onDone }: { initial: Draft; onDone: () => void }
       const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
       const path = `${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("artworks").upload(path, file, { contentType: file.type });
-      if (error) { setBusy(false); return toast.error(error.message); }
+      if (error) { setBusy(false); { toast.error(error.message); return; } }
       image_url = path;
     }
-    if (!image_url) { setBusy(false); return toast.error("Please choose an image"); }
+    if (!image_url) { setBusy(false); { toast.error("Please choose an image"); return; } }
     const { id, ...rest } = d;
     const payload = { ...rest, image_url };
     const { error } = id
       ? await supabase.from("artworks").update(payload).eq("id", id)
       : await supabase.from("artworks").insert(payload);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Artwork saved");
     onDone();
   }

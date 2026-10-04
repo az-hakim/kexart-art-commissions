@@ -59,7 +59,7 @@ function SiteAdmin() {
     const { id, ...rest } = form;
     const { error } = await supabase.from("site_settings").update({ ...rest, updated_at: new Date().toISOString() }).eq("id", id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Site updated");
     qc.invalidateQueries({ queryKey: ["site"] });
     qc.invalidateQueries({ queryKey: ["admin-settings"] });
