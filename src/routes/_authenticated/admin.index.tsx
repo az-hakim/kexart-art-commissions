@@ -75,14 +75,14 @@ function CommissionRow({ c }: { c: Commission }) {
 
   async function update(patch: Partial<Commission>) {
     const { error } = await supabase.from("commissions").update(patch).eq("id", c.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Saved");
     refresh();
   }
   async function remove() {
     if (!confirm(`Delete the request from ${c.name}?`)) return;
     const { error } = await supabase.from("commissions").delete().eq("id", c.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   }
 

@@ -27,15 +27,15 @@ function TeamAdmin() {
   async function add(e: FormEvent) {
     e.preventDefault();
     const { data, error } = await supabase.rpc("grant_admin_by_email", { _email: email.trim() });
-    if (error) return toast.error(error.message);
-    if (!data) return toast.error("No account with that email yet — ask them to create one at /auth first.");
+    if (error) { toast.error(error.message); return; }
+    if (!data) { toast.error("No account with that email yet — ask them to create one at /auth first."); return; }
     toast.success("Admin added");
     setEmail("");
     refresh();
   }
   async function remove(id: string) {
     const { error } = await supabase.rpc("revoke_admin", { _user_id: id });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   }
 
