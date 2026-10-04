@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const inquiryTypes = [
   "Portrait Commission",
@@ -9,9 +10,25 @@ const inquiryTypes = [
 
 export function CommissionForm() {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setSending(true);
+    setError(null);
+    const { error } = await supabase.from("commissions").insert({
+      name: String(f.get("name") ?? "").trim().slice(0, 120),
+      email: String(f.get("email") ?? "").trim().slice(0, 255),
+      inquiry_type: String(f.get("type") ?? "General Inquiry").slice(0, 60),
+      message: String(f.get("message") ?? "").trim().slice(0, 5000),
+    });
+    setSending(false);
+    if (error) {
+      setError("Something went wrong sending your inquiry. Please try again.");
+      return;
+    }
     setSubmitted(true);
   }
 
@@ -44,6 +61,7 @@ export function CommissionForm() {
         </label>
         <input
           id="name"
+          name="name"
           type="text"
           required
           placeholder="Your full name"
@@ -59,6 +77,7 @@ export function CommissionForm() {
         </label>
         <input
           id="email"
+          name="email"
           type="email"
           required
           placeholder="you@example.com"
@@ -74,6 +93,7 @@ export function CommissionForm() {
         </label>
         <select
           id="type"
+          name="type"
           className="w-full border-b border-input bg-transparent pb-2 text-sm text-muted-foreground transition-colors focus:border-accent focus:outline-none"
         >
           {inquiryTypes.map((t) => (
@@ -90,6 +110,7 @@ export function CommissionForm() {
         </label>
         <textarea
           id="message"
+          name="message"
           rows={3}
           required
           placeholder="Describe your vision, dimensions, and budget..."
@@ -98,10 +119,12 @@ export function CommissionForm() {
       </div>
       <button
         type="submit"
+        disabled={sending}
         className="w-full rounded-full bg-accent py-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary"
       >
-        Send Inquiry
+        {sending ? "Sending..." : "Send Inquiry"}
       </button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </form>
   );
 }
