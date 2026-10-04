@@ -1,3 +1,5 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { siteQuery, defaultSettings } from "@/lib/site.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import workPortrait from "@/assets/work-portrait.jpg";
 
@@ -20,10 +22,13 @@ export const Route = createFileRoute("/about")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   component: AboutPage,
 });
 
 function AboutPage() {
+  const { data } = useSuspenseQuery(siteQuery);
+  const st = data.settings ?? defaultSettings;
   return (
     <section className="mx-auto max-w-7xl px-6 py-16 md:px-8">
       <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
@@ -40,20 +45,16 @@ function AboutPage() {
         <div className="fade-up-1 md:col-span-7">
           <p className="eyebrow mb-4">The Artist</p>
           <h1 className="mb-6 font-display text-4xl font-medium md:text-5xl">
-            Israt Rahman
+            {st.about_title}
           </h1>
-          <p className="max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
-            Working from a studio in Dhaka, Israt builds paintings that hold
-            tension between abstraction and figure. Her practice begins with
-            memory and ends in color — a slow, deliberate process of layering,
-            scraping, and returning.
-          </p>
-          <p className="mt-4 max-w-[52ch] leading-relaxed text-muted-foreground">
-            Each brushstroke tells a story; each canvas holds a piece of a
-            larger conversation about identity and belonging. Her work has been
-            shown in regional galleries and collected privately across three
-            continents.
-          </p>
+          {st.about_bio.split(/\n\s*\n/).map((para, i) => (
+            <p
+              key={i}
+              className={i === 0 ? "max-w-[52ch] text-lg leading-relaxed text-muted-foreground" : "mt-4 max-w-[52ch] leading-relaxed text-muted-foreground"}
+            >
+              {para}
+            </p>
+          ))}
           <blockquote className="mt-10 border-l-2 border-accent pl-6 font-display text-2xl italic leading-snug">
             "Art is not what you see, but what you make others see."
             <span className="mt-2 block text-sm not-italic text-muted-foreground">
