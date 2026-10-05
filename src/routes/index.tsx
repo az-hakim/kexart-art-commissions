@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroPainting from "@/assets/hero-painting.jpg";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { siteQuery, defaultSettings } from "@/lib/site.functions";
+import { siteQuery, defaultSettings, asSteps, asStats } from "@/lib/site.functions";
+import { imageSrc } from "@/lib/images";
 import { ArtworkCard } from "@/components/ArtworkCard";
 import { CommissionDetails } from "@/components/CommissionDetails";
 import { CommissionForm } from "@/components/CommissionForm";
@@ -29,39 +30,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const stats = [
-  { value: "120+", label: "Artworks" },
-  { value: "18", label: "Exhibitions" },
-  { value: "40+", label: "Collectors" },
-];
-
-const processSteps = [
-  {
-    n: "01",
-    title: "Inquiry",
-    text: "Share your vision, subject, and preferred medium through the commission form.",
-  },
-  {
-    n: "02",
-    title: "Concept",
-    text: "I develop a mood board and sketch directions for your approval.",
-  },
-  {
-    n: "03",
-    title: "Creation",
-    text: "The piece is painted or drawn, with progress updates shared along the way.",
-  },
-  {
-    n: "04",
-    title: "Delivery",
-    text: "Final piece is prepared, framed, and shipped to your door.",
-  },
-];
-
 function Index() {
   const { data } = useSuspenseQuery(siteQuery);
   const st = data.settings ?? defaultSettings;
   const featured = data.artworks.filter((w) => w.featured);
+  const stats = asStats(st.stats);
+  const processSteps = asSteps(st.process_steps).map((x, i) => ({ ...x, n: String(i + 1).padStart(2, "0") }));
   const works = (featured.length ? featured : data.artworks).slice(0, 3);
   return (
     <div>
@@ -94,7 +68,7 @@ function Index() {
           </div>
           <div className="fade-up-1 md:col-span-7">
             <img
-              src={heroPainting}
+              src={st.hero_image_url ? imageSrc(st.hero_image_url) : heroPainting}
               alt="Large abstract painting in terracotta and cream tones on a gallery wall"
               width={1088}
               height={1440}
@@ -142,6 +116,23 @@ function Index() {
           </div>
         </div>
       </section>
+
+      {/* TESTIMONIALS */}
+      {data.testimonials.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 pt-20 md:px-8">
+          <p className="eyebrow mb-8">Kind words</p>
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+            {data.testimonials.map((t) => (
+              <blockquote key={t.id} className="border-l-2 border-accent pl-6">
+                <p className="font-display text-2xl italic leading-snug">"{t.quote}"</p>
+                <footer className="mt-3 text-sm text-muted-foreground">
+                  — {t.author}{t.role ? `, ${t.role}` : ""}
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* COMMISSION */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-8">

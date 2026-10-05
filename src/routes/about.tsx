@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { siteQuery, defaultSettings } from "@/lib/site.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import workPortrait from "@/assets/work-portrait.jpg";
+import { imageSrc } from "@/lib/images";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -34,7 +35,7 @@ function AboutPage() {
       <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
         <div className="fade-up md:col-span-5">
           <img
-            src={workPortrait}
+            src={st.about_image_url ? imageSrc(st.about_image_url) : workPortrait}
             alt="Expressive painted portrait in muted earth tones"
             width={1024}
             height={1024}
@@ -55,12 +56,14 @@ function AboutPage() {
               {para}
             </p>
           ))}
-          <blockquote className="mt-10 border-l-2 border-accent pl-6 font-display text-2xl italic leading-snug">
-            "Art is not what you see, but what you make others see."
-            <span className="mt-2 block text-sm not-italic text-muted-foreground">
-              — Edgar Degas
-            </span>
-          </blockquote>
+          {st.about_quote && (
+            <blockquote className="mt-10 border-l-2 border-accent pl-6 font-display text-2xl italic leading-snug">
+              "{st.about_quote}"
+              {st.about_quote_author && (
+                <span className="mt-2 block text-sm not-italic text-muted-foreground">— {st.about_quote_author}</span>
+              )}
+            </blockquote>
+          )}
           <div className="mt-10">
             <Link
               to="/commission"
