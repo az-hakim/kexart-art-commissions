@@ -2,13 +2,14 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 const inquiryTypes = [
+  "Purchase Inquiry",
   "Portrait Commission",
   "Abstract Piece",
   "Custom Work",
   "General Inquiry",
 ];
 
-export function CommissionForm() {
+export function CommissionForm({ artworkId, defaultType, placeholder }: { artworkId?: string; defaultType?: string; placeholder?: string } = {}) {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +24,7 @@ export function CommissionForm() {
       email: String(f.get("email") ?? "").trim().slice(0, 255),
       inquiry_type: String(f.get("type") ?? "General Inquiry").slice(0, 60),
       message: String(f.get("message") ?? "").trim().slice(0, 5000),
+      artwork_id: artworkId ?? null,
     });
     setSending(false);
     if (error) {
@@ -94,6 +96,7 @@ export function CommissionForm() {
         <select
           id="type"
           name="type"
+          defaultValue={defaultType ?? "Portrait Commission"}
           className="w-full border-b border-input bg-transparent pb-2 text-sm text-muted-foreground transition-colors focus:border-accent focus:outline-none"
         >
           {inquiryTypes.map((t) => (
@@ -113,7 +116,7 @@ export function CommissionForm() {
           name="message"
           rows={3}
           required
-          placeholder="Describe your vision, dimensions, and budget..."
+          placeholder={placeholder ?? "Describe your vision, dimensions, and budget..."}
           className="w-full resize-none border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
         />
       </div>

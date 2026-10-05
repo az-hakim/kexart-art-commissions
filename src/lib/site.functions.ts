@@ -4,7 +4,11 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Artwork = Database["public"]["Tables"]["artworks"]["Row"];
+export type ArtworkImage = Database["public"]["Tables"]["artwork_images"]["Row"];
+export type Testimonial = Database["public"]["Tables"]["testimonials"]["Row"];
 export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"];
+export type Step = { title: string; text: string };
+export type Stat = { value: string; label: string };
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -23,13 +27,19 @@ function publicClient() {
 
 export const getSiteData = createServerFn({ method: "GET" }).handler(async () => {
   const sb = publicClient();
-  const [s, a] = await Promise.all([
+  const [s, a, img, t] = await Promise.all([
     sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
     sb.from("artworks").select("*").order("sort_order").order("created_at", { ascending: false }),
+    sb.from("artwork_images").select("*").order("sort_order"),
+    sb.from("testimonials").select("*").eq("visible", true).order("sort_order"),
   ]);
-  if (s.error) console.error(s.error);
-  if (a.error) console.error(a.error);
-  return { settings: (s.data ?? null) as SiteSettings | null, artworks: (a.data ?? []) as Artwork[] };
+  for (const r of [s, a, img, t]) if (r.error) console.error(r.error);
+  return {
+    settings: (s.data ?? null) as SiteSettings | null,
+    artworks: (a.data ?? []) as Artwork[],
+    images: (img.data ?? []) as ArtworkImage[],
+    testimonials: (t.data ?? []) as Testimonial[],
+  };
 });
 
 export const siteQuery = queryOptions({
@@ -37,13 +47,31 @@ export const siteQuery = queryOptions({
   queryFn: () => getSiteData(),
 });
 
+export const defaultSteps: Step[] = [
+  { title: "Inquiry", text: "Share your vision through the commission form." },
+  { title: "Concept", text: "I sketch directions for your approval." },
+  { title: "Creation", text: "The piece is painted, with progress updates." },
+  { title: "Delivery", text: "Framed and shipped to your door." },
+];
+
+export const asSteps = (v: unknown): Step[] => (Array.isArray(v) ? (v as Step[]) : defaultSteps);
+export const asStats = (v: unknown): Stat[] => (Array.isArray(v) ? (v as Stat[]) : []);
+
 export const defaultSettings = {
   hero_eyebrow: "Contemporary Artist",
   hero_first_name: "Israt",
   hero_last_name: "Rahman",
   hero_intro: "",
+  hero_image_url: "",
   about_title: "Israt Rahman",
   about_bio: "",
+  about_image_url: "",
+  about_quote: "",
+  about_quote_author: "",
+  process_intro: "How I Work",
+  process_steps: defaultSteps,
+  stats: [] as Stat[],
+  newsletter_text: "",
   commission_intro: "",
   availability: "",
   turnaround: "",
@@ -51,4 +79,4 @@ export const defaultSettings = {
   contact_email: "studio@isratart.com",
   instagram_url: "",
   behance_url: "",
-} as const;
+};

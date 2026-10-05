@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
 
-type Commission = Database["public"]["Tables"]["commissions"]["Row"];
+type Commission = Database["public"]["Tables"]["commissions"]["Row"] & { artworks?: { title: string } | null };
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: CommissionsAdmin,
@@ -29,7 +29,7 @@ function CommissionsAdmin() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["admin-commissions"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("commissions").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("commissions").select("*, artworks(title)").order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -74,7 +74,8 @@ function CommissionRow({ c }: { c: Commission }) {
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-commissions"] });
 
   async function update(patch: Partial<Commission>) {
-    const { error } = await supabase.from("commissions").update(patch).eq("id", c.id);
+    const { artworks: _a, ...clean } = patch;
+    const { error } = await supabase.from("commissions").update(clean).eq("id", c.id);
     if (error) { toast.error(error.message); return; }
     toast.success("Saved");
     refresh();
@@ -93,7 +94,7 @@ function CommissionRow({ c }: { c: Commission }) {
           <p className="font-display text-lg">{c.name}</p>
           <a href={`mailto:${c.email}`} className="text-sm text-accent underline underline-offset-4">{c.email}</a>
           <p className="mt-1 text-xs text-muted-foreground">
-            {c.inquiry_type} · {new Date(c.created_at).toLocaleString()}
+            {c.inquiry_type}{c.artworks ? ` · "${c.artworks.title}"` : ""} · {new Date(c.created_at).toLocaleString()}
           </p>
         </div>
         <Select value={c.status} onValueChange={(v) => update({ status: v })}>
