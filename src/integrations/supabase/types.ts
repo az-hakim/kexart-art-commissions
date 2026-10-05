@@ -14,15 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      artwork_images: {
+        Row: {
+          artwork_id: string
+          created_at: string
+          id: string
+          image_url: string
+          sort_order: number
+        }
+        Insert: {
+          artwork_id: string
+          created_at?: string
+          id?: string
+          image_url: string
+          sort_order?: number
+        }
+        Update: {
+          artwork_id?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artwork_images_artwork_id_fkey"
+            columns: ["artwork_id"]
+            isOneToOne: false
+            referencedRelation: "artworks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artworks: {
         Row: {
           category: string
           created_at: string
           description: string
+          dimensions: string
           featured: boolean
+          for_sale: boolean
           id: string
           image_url: string
           medium: string
+          price: string
           sold: boolean
           sort_order: number
           title: string
@@ -32,10 +67,13 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          dimensions?: string
           featured?: boolean
+          for_sale?: boolean
           id?: string
           image_url?: string
           medium?: string
+          price?: string
           sold?: boolean
           sort_order?: number
           title: string
@@ -45,10 +83,13 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
+          dimensions?: string
           featured?: boolean
+          for_sale?: boolean
           id?: string
           image_url?: string
           medium?: string
+          price?: string
           sold?: boolean
           sort_order?: number
           title?: string
@@ -58,6 +99,7 @@ export type Database = {
       }
       commissions: {
         Row: {
+          artwork_id: string | null
           created_at: string
           email: string
           id: string
@@ -68,6 +110,7 @@ export type Database = {
           status: string
         }
         Insert: {
+          artwork_id?: string | null
           created_at?: string
           email: string
           id?: string
@@ -78,6 +121,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          artwork_id?: string | null
           created_at?: string
           email?: string
           id?: string
@@ -87,11 +131,40 @@ export type Database = {
           notes?: string
           status?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "commissions_artwork_id_fkey"
+            columns: ["artwork_id"]
+            isOneToOne: false
+            referencedRelation: "artworks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+        }
         Relationships: []
       }
       site_settings: {
         Row: {
           about_bio: string
+          about_image_url: string
+          about_quote: string
+          about_quote_author: string
           about_title: string
           availability: string
           behance_url: string
@@ -99,16 +172,24 @@ export type Database = {
           contact_email: string
           hero_eyebrow: string
           hero_first_name: string
+          hero_image_url: string
           hero_intro: string
           hero_last_name: string
           id: number
           instagram_url: string
+          newsletter_text: string
+          process_intro: string
+          process_steps: Json
           starting_price: string
+          stats: Json
           turnaround: string
           updated_at: string
         }
         Insert: {
           about_bio?: string
+          about_image_url?: string
+          about_quote?: string
+          about_quote_author?: string
           about_title?: string
           availability?: string
           behance_url?: string
@@ -116,16 +197,24 @@ export type Database = {
           contact_email?: string
           hero_eyebrow?: string
           hero_first_name?: string
+          hero_image_url?: string
           hero_intro?: string
           hero_last_name?: string
           id?: number
           instagram_url?: string
+          newsletter_text?: string
+          process_intro?: string
+          process_steps?: Json
           starting_price?: string
+          stats?: Json
           turnaround?: string
           updated_at?: string
         }
         Update: {
           about_bio?: string
+          about_image_url?: string
+          about_quote?: string
+          about_quote_author?: string
           about_title?: string
           availability?: string
           behance_url?: string
@@ -133,13 +222,48 @@ export type Database = {
           contact_email?: string
           hero_eyebrow?: string
           hero_first_name?: string
+          hero_image_url?: string
           hero_intro?: string
           hero_last_name?: string
           id?: number
           instagram_url?: string
+          newsletter_text?: string
+          process_intro?: string
+          process_steps?: Json
           starting_price?: string
+          stats?: Json
           turnaround?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          author: string
+          created_at: string
+          id: string
+          quote: string
+          role: string
+          sort_order: number
+          visible: boolean
+        }
+        Insert: {
+          author: string
+          created_at?: string
+          id?: string
+          quote: string
+          role?: string
+          sort_order?: number
+          visible?: boolean
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          id?: string
+          quote?: string
+          role?: string
+          sort_order?: number
+          visible?: boolean
         }
         Relationships: []
       }
