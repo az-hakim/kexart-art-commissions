@@ -55,7 +55,7 @@ function WorkPage() {
       <Link to="/gallery" className="text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground">← Gallery</Link>
       <div className="mt-6 grid grid-cols-1 gap-12 md:grid-cols-12">
         <div className="md:col-span-7">
-          <img src={imageSrc(photos[active])} alt={work.title} className="w-full rounded-lg bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5" />
+          <img src={imageSrc(photos[active] ?? work.image_url)} alt={work.title} className="w-full rounded-lg bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5" />
           {photos.length > 1 && (
             <div className="mt-4 flex flex-wrap gap-3">
               {photos.map((p, i) => (
