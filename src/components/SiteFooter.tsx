@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { siteQuery } from "@/lib/site.functions";
+import { Newsletter } from "./Newsletter";
 
 export function SiteFooter() {
   const { data } = useQuery(siteQuery);
   const st = data?.settings;
   return (
+    <>
+    <Newsletter text={st?.newsletter_text} />
     <footer className="border-t border-border py-8">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 text-xs text-muted-foreground md:px-8">
         <span>© 2026 IsratArt Studio</span>
@@ -25,5 +28,6 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
