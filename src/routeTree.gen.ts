@@ -18,6 +18,7 @@ import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as ProcessRouteImport } from './routes/process'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ImgSplatRouteImport } from './routes/img.$'
+import { Route as WorkIdRouteImport } from './routes/work.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
 import { Route as AuthenticatedAdminSiteRouteImport } from './routes/_authenticated/admin.site'
@@ -67,6 +68,11 @@ const ImgSplatRoute = ImgSplatRouteImport.update({
   path: '/img/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkIdRoute = WorkIdRouteImport.update({
+  id: '/work/$id',
+  path: '/work/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/process': typeof ProcessRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/img/$': typeof ImgSplatRoute
+  '/work/$id': typeof WorkIdRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
   '/img/$': typeof ImgSplatRoute
+  '/work/$id': typeof WorkIdRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/process': typeof ProcessRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/img/$': typeof ImgSplatRoute
+  '/work/$id': typeof WorkIdRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/site': typeof AuthenticatedAdminSiteRoute
   '/_authenticated/admin/team': typeof AuthenticatedAdminTeamRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/process'
     | '/admin'
     | '/img/$'
+    | '/work/$id'
     | '/admin/gallery'
     | '/admin/site'
     | '/admin/team'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/process'
     | '/img/$'
+    | '/work/$id'
     | '/admin/gallery'
     | '/admin/site'
     | '/admin/team'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/process'
     | '/_authenticated/admin'
     | '/img/$'
+    | '/work/$id'
     | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/site'
     | '/_authenticated/admin/team'
@@ -186,6 +198,7 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   ProcessRoute: typeof ProcessRoute
   ImgSplatRoute: typeof ImgSplatRoute
+  WorkIdRoute: typeof WorkIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -251,6 +264,13 @@ declare module '@tanstack/react-router' {
       path: '/img/$'
       fullPath: '/img/$'
       preLoaderRoute: typeof ImgSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/work/$id': {
+      id: '/work/$id'
+      path: '/work/$id'
+      fullPath: '/work/$id'
+      preLoaderRoute: typeof WorkIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -321,6 +341,7 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   ProcessRoute: ProcessRoute,
   ImgSplatRoute: ImgSplatRoute,
+  WorkIdRoute: WorkIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
