@@ -91,6 +91,8 @@ RLS is enabled on every table. Roles live in `user_roles`, checked through
 6. **Site content** — every headline, bio paragraph, stat, process step and social link.
 7. **Testimonials** — write, reorder, show/hide.
 8. **Newsletter** — subscriber list with CSV export.
+9. **Team** — add or remove studio admins, and change the password of the account you are
+   signed in as (current password required; the change is made by Supabase Auth).
 
 Roles live in `user_roles` (`admin`, `super_admin`, `customer`) and every studio policy
 checks `public.is_admin()`. See `docs/ARCHITECTURE.md` for the guard.
