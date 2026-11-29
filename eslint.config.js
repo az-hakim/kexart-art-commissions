@@ -13,6 +13,8 @@ export default tseslint.config(
       ".vinxi",
       ".nitro",
       ".wrangler",
+      // Local build output (Vercel CLI / nitro), never source.
+      ".vercel",
       // Generated: route tree is emitted by the router plugin.
       "src/routeTree.gen.ts",
       // Generated: Supabase clients and database types are regenerated, never

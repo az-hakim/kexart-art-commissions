@@ -58,25 +58,37 @@ export const defaultSteps: Step[] = [
 export const asSteps = (v: unknown): Step[] => (Array.isArray(v) ? (v as Step[]) : defaultSteps);
 export const asStats = (v: unknown): Stat[] => (Array.isArray(v) ? (v as Stat[]) : []);
 
+/**
+ * Fallback copy used when the `site_settings` row cannot be read (first deploy, empty
+ * database, or an unreachable backend). Mirrors the seeded row so a page never renders
+ * with blank headings; real settings always win.
+ */
 export const defaultSettings = {
   hero_eyebrow: "Contemporary Artist",
   hero_first_name: "Israt",
   hero_last_name: "Rahman",
-  hero_intro: "",
+  hero_intro:
+    "Abstract and contemporary works exploring identity, memory, and the spaces between. Based in Dhaka, exhibited worldwide.",
   hero_image_url: "",
   about_title: "Israt Rahman",
-  about_bio: "",
+  about_bio:
+    "Working from a studio in Dhaka, Israt builds paintings that hold tension between abstraction and figure. Her practice begins with memory and ends in color — a slow, deliberate process of layering, scraping, and returning.",
   about_image_url: "",
-  about_quote: "",
-  about_quote_author: "",
+  about_quote: "Art is not what you see, but what you make others see.",
+  about_quote_author: "Edgar Degas",
   process_intro: "How I Work",
   process_steps: defaultSteps,
-  stats: [] as Stat[],
-  newsletter_text: "",
-  commission_intro: "",
-  availability: "",
-  turnaround: "",
-  starting_price: "",
+  stats: [
+    { value: "120+", label: "Artworks" },
+    { value: "18", label: "Exhibitions" },
+    { value: "40+", label: "Collectors" },
+  ] as Stat[],
+  newsletter_text: "New works, exhibitions and open commission slots — a few times a year.",
+  commission_intro:
+    "I accept commissions for portraits, abstract pieces, and custom works. Tell me about your project and I'll respond within 48 hours.",
+  availability: "Open for 2026",
+  turnaround: "4–6 weeks",
+  starting_price: "$400",
   contact_email: "studio@isratart.com",
   instagram_url: "",
   behance_url: "",

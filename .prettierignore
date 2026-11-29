@@ -4,6 +4,7 @@ dist-ssr
 .vinxi
 .nitro
 .wrangler
+.vercel
 node_modules
 
 # Lockfiles
