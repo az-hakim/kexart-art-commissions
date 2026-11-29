@@ -16,8 +16,12 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommissionRouteImport } from './routes/commission'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as ProcessRouteImport } from './routes/process'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiClientErrorRouteImport } from './routes/api/client-error'
 import { Route as ImgSplatRouteImport } from './routes/img.$'
+import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as WorkIdRouteImport } from './routes/work.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
@@ -60,14 +64,34 @@ const ProcessRoute = ProcessRouteImport.update({
   path: '/process',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiClientErrorRoute = ApiClientErrorRouteImport.update({
+  id: '/api/client-error',
+  path: '/api/client-error',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ImgSplatRoute = ImgSplatRouteImport.update({
   id: '/img/$',
   path: '/img/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackTokenRoute = TrackTokenRouteImport.update({
+  id: '/track/$token',
+  path: '/track/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkIdRoute = WorkIdRouteImport.update({
@@ -116,8 +140,12 @@ export interface FileRoutesByFullPath {
   '/commission': typeof CommissionRoute
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/api/client-error': typeof ApiClientErrorRoute
   '/img/$': typeof ImgSplatRoute
+  '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
@@ -133,7 +161,11 @@ export interface FileRoutesByTo {
   '/commission': typeof CommissionRoute
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/client-error': typeof ApiClientErrorRoute
   '/img/$': typeof ImgSplatRoute
+  '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
@@ -151,8 +183,12 @@ export interface FileRoutesById {
   '/commission': typeof CommissionRoute
   '/gallery': typeof GalleryRoute
   '/process': typeof ProcessRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/api/client-error': typeof ApiClientErrorRoute
   '/img/$': typeof ImgSplatRoute
+  '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/site': typeof AuthenticatedAdminSiteRoute
@@ -170,8 +206,12 @@ export interface FileRouteTypes {
     | '/commission'
     | '/gallery'
     | '/process'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/admin'
+    | '/api/client-error'
     | '/img/$'
+    | '/track/$token'
     | '/work/$id'
     | '/admin/gallery'
     | '/admin/site'
@@ -187,7 +227,11 @@ export interface FileRouteTypes {
     | '/commission'
     | '/gallery'
     | '/process'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/api/client-error'
     | '/img/$'
+    | '/track/$token'
     | '/work/$id'
     | '/admin/gallery'
     | '/admin/site'
@@ -204,8 +248,12 @@ export interface FileRouteTypes {
     | '/commission'
     | '/gallery'
     | '/process'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
+    | '/api/client-error'
     | '/img/$'
+    | '/track/$token'
     | '/work/$id'
     | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/site'
@@ -223,7 +271,11 @@ export interface RootRouteChildren {
   CommissionRoute: typeof CommissionRoute
   GalleryRoute: typeof GalleryRoute
   ProcessRoute: typeof ProcessRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiClientErrorRoute: typeof ApiClientErrorRoute
   ImgSplatRoute: typeof ImgSplatRoute
+  TrackTokenRoute: typeof TrackTokenRoute
   WorkIdRoute: typeof WorkIdRoute
 }
 
@@ -278,6 +330,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -285,11 +351,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/client-error': {
+      id: '/api/client-error'
+      path: '/api/client-error'
+      fullPath: '/api/client-error'
+      preLoaderRoute: typeof ApiClientErrorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/img/$': {
       id: '/img/$'
       path: '/img/$'
       fullPath: '/img/$'
       preLoaderRoute: typeof ImgSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track/$token': {
+      id: '/track/$token'
+      path: '/track/$token'
+      fullPath: '/track/$token'
+      preLoaderRoute: typeof TrackTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/work/$id': {
@@ -384,7 +464,11 @@ const rootRouteChildren: RootRouteChildren = {
   CommissionRoute: CommissionRoute,
   GalleryRoute: GalleryRoute,
   ProcessRoute: ProcessRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiClientErrorRoute: ApiClientErrorRoute,
   ImgSplatRoute: ImgSplatRoute,
+  TrackTokenRoute: TrackTokenRoute,
   WorkIdRoute: WorkIdRoute,
 }
 export const routeTree = rootRouteImport

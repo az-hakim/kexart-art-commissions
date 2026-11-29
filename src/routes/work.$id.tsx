@@ -10,7 +10,15 @@ export const Route = createFileRoute("/work/$id")({
     const data = await context.queryClient.ensureQueryData(siteQuery);
     const work = data.artworks.find((w) => w.id === params.id);
     if (!work) throw notFound();
-    return { title: work.title, description: work.description || `${work.medium} · ${work.year}` };
+    return {
+      id: work.id,
+      title: work.title,
+      description: work.description || `${work.medium} · ${work.year}`,
+      image: work.image_url,
+      medium: work.medium,
+      year: work.year,
+      dimensions: work.dimensions,
+    };
   },
   head: ({ loaderData }) => {
     if (!loaderData)
@@ -18,6 +26,21 @@ export const Route = createFileRoute("/work/$id")({
         meta: [{ title: "Artwork not found — IsratArt" }, { name: "robots", content: "noindex" }],
       };
     const title = `${loaderData.title} — IsratArt`;
+    const origin = import.meta.env["VITE_SITE_URL"] ?? "";
+    const image = loaderData.image?.startsWith("http")
+      ? loaderData.image
+      : `${origin}${loaderData.image ?? ""}`;
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "VisualArtwork",
+      name: loaderData.title,
+      description: loaderData.description.slice(0, 300),
+      ...(image ? { image } : {}),
+      ...(loaderData.medium ? { artMedium: loaderData.medium } : {}),
+      ...(loaderData.year ? { dateCreated: String(loaderData.year) } : {}),
+      ...(loaderData.dimensions ? { size: loaderData.dimensions } : {}),
+      creator: { "@type": "Person", name: "Israt Rahman" },
+    };
     return {
       meta: [
         { title },
@@ -25,8 +48,13 @@ export const Route = createFileRoute("/work/$id")({
         { property: "og:title", content: title },
         { property: "og:description", content: loaderData.description.slice(0, 160) },
         { property: "og:type", content: "article" },
+        { property: "og:image", content: image },
+        { property: "og:image:alt", content: loaderData.title },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: image },
       ],
+      links: origin ? [{ rel: "canonical", href: `${origin}/work/${loaderData.id}` }] : [],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
     };
   },
   notFoundComponent: () => (

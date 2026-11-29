@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { siteQuery, defaultSettings } from "@/lib/site.functions";
+import { submitCommission } from "@/lib/commission.functions";
 
 const inquiryTypes = [
   "Purchase Inquiry",
@@ -14,6 +16,8 @@ export function CommissionForm({
   defaultType,
   placeholder,
 }: { artworkId?: string; defaultType?: string; placeholder?: string } = {}) {
+  const { data } = useSuspenseQuery(siteQuery);
+  const st = data.settings ?? defaultSettings;
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,25 +27,44 @@ export function CommissionForm({
     const f = new FormData(e.currentTarget);
     setSending(true);
     setError(null);
-    const { error } = await supabase.from("commissions").insert({
-      name: String(f.get("name") ?? "")
-        .trim()
-        .slice(0, 120),
-      email: String(f.get("email") ?? "")
-        .trim()
-        .slice(0, 255),
-      inquiry_type: String(f.get("type") ?? "General Inquiry").slice(0, 60),
-      message: String(f.get("message") ?? "")
-        .trim()
-        .slice(0, 5000),
-      artwork_id: artworkId ?? null,
-    });
-    setSending(false);
-    if (error) {
+    try {
+      const result = await submitCommission({
+        data: {
+          name: String(f.get("name") ?? ""),
+          email: String(f.get("email") ?? ""),
+          inquiryType: String(f.get("type") ?? "General Inquiry"),
+          message: String(f.get("message") ?? ""),
+          artworkId: artworkId ?? null,
+          website: String(f.get("website") ?? ""),
+        },
+      });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setSubmitted(true);
+    } catch {
       setError("Something went wrong sending your inquiry. Please try again.");
-      return;
+    } finally {
+      setSending(false);
     }
-    setSubmitted(true);
+  }
+
+  if (st.commissions_open === false) {
+    return (
+      <div className="fade-up rounded-lg border border-border bg-secondary/40 p-8">
+        <p className="font-display text-2xl font-medium">Commissions are closed</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {st.waitlist_text || "I'm not taking new commissions at the moment."}
+        </p>
+        <a
+          href={`mailto:${st.contact_email}`}
+          className="mt-6 inline-block rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary"
+        >
+          Email the studio
+        </a>
+      </div>
+    );
   }
 
   if (submitted) {
@@ -49,8 +72,8 @@ export function CommissionForm({
       <div className="fade-up rounded-lg border border-border bg-secondary/40 p-10 text-center">
         <p className="font-display text-2xl font-medium">Thank you!</p>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Your inquiry has been received. I'll get back to you within 48 hours to discuss your
-          piece.
+          Your inquiry has been received. I'll get back to you within 48 hours to discuss your piece
+          — a copy is in your inbox with a link to follow it.
         </p>
         <button
           onClick={() => setSubmitted(false)}
@@ -64,6 +87,11 @@ export function CommissionForm({
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
+      {/* Honeypot — hidden from people, filled by bots. */}
+      <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div>
         <label
           htmlFor="name"
@@ -76,6 +104,7 @@ export function CommissionForm({
           name="name"
           type="text"
           required
+          maxLength={120}
           placeholder="Your full name"
           className="w-full border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
         />
@@ -92,6 +121,7 @@ export function CommissionForm({
           name="email"
           type="email"
           required
+          maxLength={255}
           placeholder="you@example.com"
           className="w-full border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
         />
@@ -126,6 +156,8 @@ export function CommissionForm({
           name="message"
           rows={3}
           required
+          minLength={10}
+          maxLength={5000}
           placeholder={placeholder ?? "Describe your vision, dimensions, and budget..."}
           className="w-full resize-none border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
         />
@@ -137,7 +169,11 @@ export function CommissionForm({
       >
         {sending ? "Sending..." : "Send Inquiry"}
       </button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

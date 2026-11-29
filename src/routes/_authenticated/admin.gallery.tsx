@@ -27,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/admin/gallery")({
   component: GalleryAdmin,
 });
 
-type Draft = Omit<Artwork, "id" | "created_at"> & { id?: string };
+type Draft = Omit<Artwork, "id" | "created_at" | "deleted_at"> & { id?: string };
 const empty: Draft = {
   title: "",
   category: "Abstract",
@@ -46,6 +46,7 @@ const empty: Draft = {
 function GalleryAdmin() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [showDeleted, setShowDeleted] = useState(false);
   const { data = [], isLoading } = useQuery({
     queryKey: ["admin-artworks"],
     queryFn: async () => {
@@ -58,8 +59,10 @@ function GalleryAdmin() {
       return data;
     },
   });
+  const active = data.filter((w) => !w.deleted_at);
+  const deleted = data.filter((w) => w.deleted_at);
   const [order, setOrder] = useState<Artwork[]>([]);
-  useEffect(() => setOrder(data), [data]);
+  useEffect(() => setOrder(active), [data]); // eslint-disable-line react-hooks/exhaustive-deps
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["admin-artworks"] });
@@ -85,8 +88,35 @@ function GalleryAdmin() {
     refresh();
   }
 
-  async function remove(w: Artwork) {
-    if (!confirm(`Delete "${w.title}"?`)) return;
+  /** Soft delete: the work disappears from the site but can be restored. */
+  async function archive(w: Artwork) {
+    if (!confirm(`Remove "${w.title}" from the gallery? You can restore it from Removed.`)) return;
+    const { error } = await supabase
+      .from("artworks")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", w.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Moved to Removed");
+    refresh();
+  }
+
+  async function restore(w: Artwork) {
+    const { error } = await supabase.from("artworks").update({ deleted_at: null }).eq("id", w.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Restored");
+    refresh();
+  }
+
+  /** Permanent delete — only offered for works already in Removed, confirmed twice. */
+  async function purge(w: Artwork) {
+    if (!confirm(`Delete "${w.title}" permanently?`)) return;
+    if (!confirm("This removes the images too and cannot be undone. Continue?")) return;
     const { data: imgs } = await supabase
       .from("artwork_images")
       .select("image_url")
@@ -97,6 +127,7 @@ function GalleryAdmin() {
       return;
     }
     await Promise.all([w.image_url, ...(imgs ?? []).map((i) => i.image_url)].map(removeImage));
+    toast.success("Deleted");
     refresh();
   }
 
@@ -106,15 +137,62 @@ function GalleryAdmin() {
         <div>
           <h1 className="font-display text-3xl font-medium">Gallery</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {data.length} artworks · drag cards to reorder
+            {active.length} artworks · drag cards to reorder
           </p>
         </div>
-        <Button onClick={() => setEditing({ ...empty, sort_order: data.length + 1 })}>
-          Add artwork
-        </Button>
+        <div className="flex items-center gap-3">
+          {deleted.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => setShowDeleted((v) => !v)}>
+              {showDeleted ? "Back to gallery" : `Removed (${deleted.length})`}
+            </Button>
+          )}
+          <Button onClick={() => setEditing({ ...empty, sort_order: active.length + 1 })}>
+            Add artwork
+          </Button>
+        </div>
       </div>
+
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading...</p>
+      ) : showDeleted ? (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            These works are hidden from the site. Restore one, or delete it permanently.
+          </p>
+          {deleted.map((w) => (
+            <div
+              key={w.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3"
+            >
+              <div className="flex items-center gap-3">
+                <img
+                  src={imageSrc(w.image_url)}
+                  alt=""
+                  className="h-14 w-14 rounded-md object-cover"
+                />
+                <div>
+                  <p className="font-display text-lg">{w.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Removed {new Date(w.deleted_at!).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => restore(w)}>
+                  Restore
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => purge(w)}
+                >
+                  Delete forever
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={order.map((w) => w.id)} strategy={rectSortingStrategy}>
@@ -124,13 +202,14 @@ function GalleryAdmin() {
                   key={w.id}
                   w={w}
                   onEdit={() => setEditing(w)}
-                  onDelete={() => remove(w)}
+                  onDelete={() => archive(w)}
                 />
               ))}
             </div>
           </SortableContext>
         </DndContext>
       )}
+
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -193,7 +272,7 @@ function SortableCard({
             Edit
           </Button>
           <Button size="sm" variant="ghost" className="text-destructive" onClick={onDelete}>
-            Delete
+            Remove
           </Button>
         </div>
       </div>

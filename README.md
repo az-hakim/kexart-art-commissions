@@ -32,6 +32,8 @@ Only **public** values belong in `.env`:
 | Variable                                                     | Purpose                      |
 | ------------------------------------------------------------ | ---------------------------- |
 | `SUPABASE_URL` / `VITE_SUPABASE_URL`                         | Supabase project URL         |
+| `SITE_URL` / `VITE_SITE_URL`                                 | Public origin (emails, canonical, sitemap) |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `STUDIO_NOTIFY_EMAIL`        | Transactional email (optional) |
 | `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable (anon) key       |
 | `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID`           | Project ref, used by tooling |
 
@@ -121,7 +123,46 @@ Production lives at <https://kexart-art-commissions.vercel.app> (project
 vercel link                    # once per clone
 vercel --prod --yes            # build + deploy production
 vercel logs --deployment <url> # runtime logs
+vercel domains add <domain>    # after the domain is bought and its DNS points at Vercel
 ```
+
+Set `SITE_URL` and `VITE_SITE_URL` to the custom domain after adding it, then redeploy —
+canonical links, the sitemap and customer emails all read that value.
+
+### Giving someone studio access
+
+Accounts are invite-only. Create the account in Supabase → Authentication → Users, then
+run the script with a **secret** key in the environment (never commit it, never put it in
+the app's env):
+
+```bash
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SECRET_KEY=sb_secret_… \
+  bun run grant-admin someone@example.com
+```
+
+The person can then sign in at `/auth` and use `/admin`.
+
+### Email
+
+Commission inquiries email the customer a confirmation (with their private tracking link)
+and the studio an alert. Emails go through Resend's REST API; with no `RESEND_API_KEY` the
+site keeps working and only skips sending. `EMAIL_FROM` must be on a domain verified in
+Resend, and `STUDIO_NOTIFY_EMAIL` is where new inquiries are announced.
+
+### Commission flow
+
+`/commission` (and the forms on the home and artwork pages) create a `commissions` row
+with a random `access_token`. The customer's confirmation email links to `/track/<token>`,
+which shows status, quote, deposit, delivery estimate and a two-way message thread — no
+account needed. In `/admin` the studio sets status, quote fields and replies; **Email
+update** notifies the customer.
+
+Commission slots are controlled in `/admin/site`: **Accepting new commissions**, a
+maximum number of active requests, and the message shown when closed. The database
+enforces all three, so a stale page cannot slip a request through.
+
+Artworks are soft-deleted: removing one in the CMS moves it to **Removed**, where it can be
+restored or deleted permanently (confirmed twice).
 
 ## Docs
 

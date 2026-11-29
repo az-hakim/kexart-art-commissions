@@ -25,10 +25,34 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: siteOrigin() ? [{ rel: "canonical", href: siteOrigin() }] : [],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "Israt Rahman",
+          jobTitle: "Contemporary artist",
+          ...(siteOrigin() ? { url: siteOrigin() } : {}),
+          address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+          makesOffer: {
+            "@type": "Offer",
+            name: "Commissioned painting",
+            category: "Art commission",
+          },
+        }),
+      },
+    ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   component: Index,
 });
+
+/** Public origin for canonical/JSON-LD links; empty until SITE_URL is configured. */
+function siteOrigin() {
+  return (import.meta.env["VITE_SITE_URL"] ?? "").replace(/\/+$/, "");
+}
 
 function Index() {
   const { data } = useSuspenseQuery(siteQuery);

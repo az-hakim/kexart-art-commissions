@@ -15,8 +15,10 @@ import appCss from "../styles.css?url";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { Toaster } from "../components/ui/sonner";
+import { Analytics } from "@vercel/analytics/react";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/lib/brand";
+import { reportClientError } from "@/lib/report-error";
 
 function NotFoundComponent() {
   return (
@@ -42,6 +44,7 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
+  reportClientError(error);
   const router = useRouter();
 
   return (
@@ -132,6 +135,17 @@ function RootComponent() {
   const isAdmin = pathname.startsWith("/admin") || pathname.startsWith("/auth");
 
   useEffect(() => {
+    const onError = (event: ErrorEvent) => reportClientError(event.error ?? event.message);
+    const onRejection = (event: PromiseRejectionEvent) => reportClientError(event.reason);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
+
+  useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
@@ -153,6 +167,7 @@ function RootComponent() {
           <SiteFooter />
         </div>
       )}
+      <Analytics />
       <Toaster />
     </QueryClientProvider>
   );

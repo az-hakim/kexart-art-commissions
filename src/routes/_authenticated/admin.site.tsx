@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/admin/site")({
   component: SiteAdmin,
@@ -117,6 +118,43 @@ function SiteAdmin() {
   return (
     <form onSubmit={save} className="max-w-2xl space-y-10">
       <h1 className="font-display text-3xl font-medium">Site content</h1>
+
+      <section className="space-y-4 rounded-lg border border-border bg-card p-5">
+        <h2 className="font-display text-xl font-medium">Commission slots</h2>
+        <p className="text-sm text-muted-foreground">
+          Turning this off hides the inquiry form and shows your message instead. The site also
+          stops accepting requests once the limit is reached.
+        </p>
+        <label className="flex items-center gap-3 text-sm">
+          <Switch
+            checked={form.commissions_open}
+            onCheckedChange={(v) => setForm({ ...form, commissions_open: v })}
+          />
+          Accepting new commissions
+        </label>
+        <div className="space-y-2">
+          <Label htmlFor="max_active_commissions">Maximum active commissions</Label>
+          <Input
+            id="max_active_commissions"
+            type="number"
+            min={0}
+            value={form.max_active_commissions}
+            onChange={(e) =>
+              setForm({ ...form, max_active_commissions: Number(e.target.value) || 0 })
+            }
+          />
+          <p className="text-xs text-muted-foreground">0 means no limit.</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="waitlist_text">Message when closed</Label>
+          <Textarea
+            id="waitlist_text"
+            rows={2}
+            value={form.waitlist_text}
+            onChange={(e) => setForm({ ...form, waitlist_text: e.target.value })}
+          />
+        </div>
+      </section>
       {sections.map((s) => (
         <section key={s.title} className="space-y-4">
           <h2 className="eyebrow">{s.title}</h2>

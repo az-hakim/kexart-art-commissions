@@ -30,7 +30,12 @@ export const getSiteData = createServerFn({ method: "GET" }).handler(async () =>
   const sb = publicClient();
   const [s, a, img, t] = await Promise.all([
     sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
-    sb.from("artworks").select("*").order("sort_order").order("created_at", { ascending: false }),
+    sb
+      .from("artworks")
+      .select("*")
+      .is("deleted_at", null)
+      .order("sort_order")
+      .order("created_at", { ascending: false }),
     sb.from("artwork_images").select("*").order("sort_order"),
     sb.from("testimonials").select("*").eq("visible", true).order("sort_order"),
   ]);
@@ -87,6 +92,9 @@ export const defaultSettings = {
   commission_intro:
     "I accept commissions for portraits, abstract pieces, and custom works. Tell me about your project and I'll respond within 48 hours.",
   availability: "Open for 2026",
+  commissions_open: true,
+  max_active_commissions: 4,
+  waitlist_text: "Commissions are closed for now. Get in touch and I'll write when a slot opens.",
   turnaround: "4–6 weeks",
   starting_price: "$400",
   contact_email: "studio@isratart.com",

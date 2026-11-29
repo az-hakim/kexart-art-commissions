@@ -6,7 +6,13 @@ export function Newsletter({ text }: { text?: string }) {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email") ?? "")
+    const form = new FormData(e.currentTarget);
+    // Honeypot: bots fill hidden fields, people never see them.
+    if (String(form.get("website") ?? "").trim() !== "") {
+      setState("done");
+      return;
+    }
+    const email = String(form.get("email") ?? "")
       .trim()
       .toLowerCase()
       .slice(0, 255);
@@ -30,6 +36,10 @@ export function Newsletter({ text }: { text?: string }) {
           <p className="text-sm text-muted-foreground">Thank you — you're on the list.</p>
         ) : (
           <form onSubmit={submit} className="flex gap-3">
+            <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label htmlFor="nl-website">Website</label>
+              <input id="nl-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             <input
               name="email"
               type="email"
