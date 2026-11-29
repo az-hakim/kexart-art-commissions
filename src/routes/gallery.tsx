@@ -27,7 +27,6 @@ export const Route = createFileRoute("/gallery")({
   component: GalleryPage,
 });
 
-
 function GalleryPage() {
   const { data } = useSuspenseQuery(siteQuery);
   const works = data.artworks;

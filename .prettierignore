@@ -1,8 +1,18 @@
-node_modules
 dist
+dist-ssr
 .output
 .vinxi
-pnpm-lock.yaml
-package-lock.json
+.nitro
+.wrangler
+node_modules
+
+# Lockfiles
 bun.lock
-routeTree.gen.ts
+bun.lockb
+
+# Generated: route tree and Supabase clients/types are regenerated, never edited.
+src/routeTree.gen.ts
+src/integrations/supabase
+
+# Project instructions are hand-maintained; formatting them churns unrelated lines.
+AGENTS.md

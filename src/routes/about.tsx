@@ -45,13 +45,15 @@ function AboutPage() {
         </div>
         <div className="fade-up-1 md:col-span-7">
           <p className="eyebrow mb-4">The Artist</p>
-          <h1 className="mb-6 font-display text-4xl font-medium md:text-5xl">
-            {st.about_title}
-          </h1>
+          <h1 className="mb-6 font-display text-4xl font-medium md:text-5xl">{st.about_title}</h1>
           {st.about_bio.split(/\n\s*\n/).map((para, i) => (
             <p
               key={i}
-              className={i === 0 ? "max-w-[52ch] text-lg leading-relaxed text-muted-foreground" : "mt-4 max-w-[52ch] leading-relaxed text-muted-foreground"}
+              className={
+                i === 0
+                  ? "max-w-[52ch] text-lg leading-relaxed text-muted-foreground"
+                  : "mt-4 max-w-[52ch] leading-relaxed text-muted-foreground"
+              }
             >
               {para}
             </p>
@@ -60,7 +62,9 @@ function AboutPage() {
             <blockquote className="mt-10 border-l-2 border-accent pl-6 font-display text-2xl italic leading-snug">
               "{st.about_quote}"
               {st.about_quote_author && (
-                <span className="mt-2 block text-sm not-italic text-muted-foreground">— {st.about_quote_author}</span>
+                <span className="mt-2 block text-sm not-italic text-muted-foreground">
+                  — {st.about_quote_author}
+                </span>
               )}
             </blockquote>
           )}

@@ -2,7 +2,15 @@ import { Link } from "@tanstack/react-router";
 import type { Artwork } from "@/lib/site.functions";
 import { imageSrc } from "@/lib/images";
 
-export function ArtworkCard({ work, className, detail }: { work: Artwork; className?: string; detail?: boolean }) {
+export function ArtworkCard({
+  work,
+  className,
+  detail,
+}: {
+  work: Artwork;
+  className?: string;
+  detail?: boolean;
+}) {
   return (
     <Link to="/work/$id" params={{ id: work.id }} className={`group block ${className ?? ""}`}>
       <div className="relative overflow-hidden rounded-lg">

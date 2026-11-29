@@ -35,7 +35,10 @@ function Index() {
   const st = data.settings ?? defaultSettings;
   const featured = data.artworks.filter((w) => w.featured);
   const stats = asStats(st.stats);
-  const processSteps = asSteps(st.process_steps).map((x, i) => ({ ...x, n: String(i + 1).padStart(2, "0") }));
+  const processSteps = asSteps(st.process_steps).map((x, i) => ({
+    ...x,
+    n: String(i + 1).padStart(2, "0"),
+  }));
   const works = (featured.length ? featured : data.artworks).slice(0, 3);
   return (
     <div>
@@ -91,7 +94,11 @@ function Index() {
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           {works.map((w, i) => (
-            <ArtworkCard key={w.id} work={w} className={i === 0 ? "fade-up-1" : i === 1 ? "fade-up-2" : "fade-up-3"} />
+            <ArtworkCard
+              key={w.id}
+              work={w}
+              className={i === 0 ? "fade-up-1" : i === 1 ? "fade-up-2" : "fade-up-3"}
+            />
           ))}
         </div>
       </section>
@@ -104,13 +111,13 @@ function Index() {
             {processSteps.map((s, i) => (
               <div
                 key={s.n}
-                className={i === 0 ? "fade-up" : i === 1 ? "fade-up-1" : i === 2 ? "fade-up-2" : "fade-up-3"}
+                className={
+                  i === 0 ? "fade-up" : i === 1 ? "fade-up-1" : i === 2 ? "fade-up-2" : "fade-up-3"
+                }
               >
                 <span className="font-display text-5xl text-accent">{s.n}</span>
                 <p className="mt-4 text-lg font-medium">{s.title}</p>
-                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/60">
-                  {s.text}
-                </p>
+                <p className="mt-2 text-sm leading-relaxed text-primary-foreground/60">{s.text}</p>
               </div>
             ))}
           </div>
@@ -126,7 +133,8 @@ function Index() {
               <blockquote key={t.id} className="border-l-2 border-accent pl-6">
                 <p className="font-display text-2xl italic leading-snug">"{t.quote}"</p>
                 <footer className="mt-3 text-sm text-muted-foreground">
-                  — {t.author}{t.role ? `, ${t.role}` : ""}
+                  — {t.author}
+                  {t.role ? `, ${t.role}` : ""}
                 </footer>
               </blockquote>
             ))}

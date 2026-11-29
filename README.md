@@ -1,26 +1,108 @@
-# Kexart Art Commissions
+# Kexart — Israt's Art Showcase & Commissions
 
-https://kexart.com/
+Portfolio and commission site for the painter **Israt**. Visitors browse the gallery,
+read about the artist, and send a commission inquiry; Israt manages the gallery, site
+copy, testimonials, newsletter list and incoming requests from a custom admin at `/admin`.
 
-build a art site name isratart and i should have the ability take commision
+Brand/domain is still open between **kexart.com** and **isratart** — see
+[`docs/DECISIONS.md`](docs/DECISIONS.md). Copy strings live in the `site_settings` table
+so the name can change without a code change.
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack
 
-## Build with Lovable
+| Concern   | Tech                                                               |
+| --------- | ------------------------------------------------------------------ |
+| Framework | TanStack Start (SSR) + TanStack Router (file-based routes)         |
+| UI        | React 19, Tailwind CSS v4, shadcn/ui (Radix), lucide-react, sonner |
+| Data      | Supabase (Postgres, Auth, Storage), cached with TanStack Query     |
+| Tooling   | Bun, Vite, ESLint, Prettier, TypeScript, Vitest                    |
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/fc0a78e0-ec1c-42af-a7ae-f9fbfe6e6d83).
+## Setup
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install
+cp .env.example .env    # then fill in your Supabase public values
+bun run dev             # starts the Vite dev server
 ```
+
+### Environment variables
+
+Only **public** values belong in `.env`:
+
+| Variable                                                     | Purpose                      |
+| ------------------------------------------------------------ | ---------------------------- |
+| `SUPABASE_URL` / `VITE_SUPABASE_URL`                         | Supabase project URL         |
+| `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable (anon) key       |
+| `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID`           | Project ref, used by tooling |
+
+`SUPABASE_SERVICE_ROLE_KEY` is **server-only**. Set it in the hosting environment,
+never in git and never with a `VITE_` prefix — anything `VITE_`-prefixed is shipped to
+the browser. See the security rules in `AGENTS.md` §0.
+
+### Database
+
+Migrations live in `supabase/migrations/` and are applied in filename order. Never edit
+an applied migration; add a new timestamped one.
+
+```bash
+supabase db push          # apply pending migrations to the linked project
+```
+
+RLS is enabled on every table. Roles live in `user_roles`, checked through
+`public.has_role(auth.uid(), 'admin')`.
+
+## Scripts
+
+| Command             | What it does                        |
+| ------------------- | ----------------------------------- |
+| `bun run dev`       | Vite dev server with SSR            |
+| `bun run build`     | Production build (Nitro)            |
+| `bun run lint`      | ESLint                              |
+| `bun run typecheck` | `tsc --noEmit`                      |
+| `bun run test`      | Vitest unit tests (pure logic only) |
+| `bun run format`    | Prettier                            |
+
+## Routes
+
+| Route         | Purpose                                                                    |
+| ------------- | -------------------------------------------------------------------------- |
+| `/`           | Hero, selected works, process, testimonials, inquiry form                  |
+| `/gallery`    | All published works, filter by category                                    |
+| `/work/$id`   | Artwork detail, extra photos, inquiry pre-filled for that piece            |
+| `/about`      | Artist story, portrait, quote                                              |
+| `/process`    | How a commission works                                                     |
+| `/commission` | Offer details + inquiry form                                               |
+| `/auth`       | Admin sign-in                                                              |
+| `/admin`      | Admin shell (requests, gallery, testimonials, newsletter, site copy, team) |
+
+## How the CMS works
+
+1. **Invite the account first.** Studio accounts are invite-only: create/invite the
+   address from Supabase → Authentication → Users, then add that email on the **Team**
+   page to give it access. There is no signup form on the site.
+2. Sign in at `/auth`. On a fresh project with exactly one account, the sign-in page
+   offers a one-time "make this the studio admin" action; after that it is disabled.
+3. Non-admins are refused: `/admin` redirects to `/auth?denied=no-access`.
+4. **Requests** — incoming inquiries, status, private notes, email link.
+5. **Gallery** — add/edit artworks, drag cards to reorder, extra photos per piece.
+   Uploaded images go to the public `artworks` bucket and are served through `/img/*`.
+6. **Site content** — every headline, bio paragraph, stat, process step and social link.
+7. **Testimonials** — write, reorder, show/hide.
+8. **Newsletter** — subscriber list with CSV export.
+
+Roles live in `user_roles` (`admin`, `super_admin`, `customer`) and every studio policy
+checks `public.is_admin()`. See `docs/ARCHITECTURE.md` for the guard.
+
+## Deploy
+
+Built with `@lovable.dev/vite-tanstack-config` and Nitro. Pushing to `main` syncs back to
+Lovable, so `bun run build` and `bun run lint` must pass before pushing. Never force-push,
+rebase or amend pushed commits (see `AGENTS.md` §0).
+
+## Docs
+
+- [`docs/AUDIT.md`](docs/AUDIT.md) — prioritised findings from the Phase 0 audit
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how the app is put together
+- [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — current schema and target schema
+- [`docs/ORDER_FLOW.md`](docs/ORDER_FLOW.md) — commission ladder and state machine
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — open questions for the owner

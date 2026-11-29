@@ -1,6 +1,9 @@
 import type { SiteSettings } from "@/lib/site.functions";
 
-type S = Pick<SiteSettings, "commission_intro" | "availability" | "turnaround" | "starting_price" | "contact_email">;
+type S = Pick<
+  SiteSettings,
+  "commission_intro" | "availability" | "turnaround" | "starting_price" | "contact_email"
+>;
 
 export function CommissionDetails({ st, showEmail }: { st: S; showEmail?: boolean }) {
   const rows = [
@@ -10,7 +13,9 @@ export function CommissionDetails({ st, showEmail }: { st: S; showEmail?: boolea
   ].filter(([, v]) => v);
   return (
     <>
-      <p className="mb-8 whitespace-pre-line leading-relaxed text-muted-foreground">{st.commission_intro}</p>
+      <p className="mb-8 whitespace-pre-line leading-relaxed text-muted-foreground">
+        {st.commission_intro}
+      </p>
       <div className="space-y-4 text-sm text-muted-foreground">
         {rows.map(([k, v]) => (
           <p key={k}>

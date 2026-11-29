@@ -9,7 +9,11 @@ const inquiryTypes = [
   "General Inquiry",
 ];
 
-export function CommissionForm({ artworkId, defaultType, placeholder }: { artworkId?: string; defaultType?: string; placeholder?: string } = {}) {
+export function CommissionForm({
+  artworkId,
+  defaultType,
+  placeholder,
+}: { artworkId?: string; defaultType?: string; placeholder?: string } = {}) {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,10 +24,16 @@ export function CommissionForm({ artworkId, defaultType, placeholder }: { artwor
     setSending(true);
     setError(null);
     const { error } = await supabase.from("commissions").insert({
-      name: String(f.get("name") ?? "").trim().slice(0, 120),
-      email: String(f.get("email") ?? "").trim().slice(0, 255),
+      name: String(f.get("name") ?? "")
+        .trim()
+        .slice(0, 120),
+      email: String(f.get("email") ?? "")
+        .trim()
+        .slice(0, 255),
       inquiry_type: String(f.get("type") ?? "General Inquiry").slice(0, 60),
-      message: String(f.get("message") ?? "").trim().slice(0, 5000),
+      message: String(f.get("message") ?? "")
+        .trim()
+        .slice(0, 5000),
       artwork_id: artworkId ?? null,
     });
     setSending(false);
@@ -39,8 +49,8 @@ export function CommissionForm({ artworkId, defaultType, placeholder }: { artwor
       <div className="fade-up rounded-lg border border-border bg-secondary/40 p-10 text-center">
         <p className="font-display text-2xl font-medium">Thank you!</p>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Your inquiry has been received. I'll get back to you within 48 hours
-          to discuss your piece.
+          Your inquiry has been received. I'll get back to you within 48 hours to discuss your
+          piece.
         </p>
         <button
           onClick={() => setSubmitted(false)}

@@ -6,7 +6,20 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  {
+    ignores: [
+      "dist",
+      ".output",
+      ".vinxi",
+      ".nitro",
+      ".wrangler",
+      // Generated: route tree is emitted by the router plugin.
+      "src/routeTree.gen.ts",
+      // Generated: Supabase clients and database types are regenerated, never
+      // hand-edited (AGENTS.md hard rule 5).
+      "src/integrations/supabase/**",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

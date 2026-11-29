@@ -3,7 +3,9 @@ import { supabase } from "@/integrations/supabase/client";
 export async function uploadImage(file: File): Promise<string> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
   const path = `${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("artworks").upload(path, file, { contentType: file.type });
+  const { error } = await supabase.storage
+    .from("artworks")
+    .upload(path, file, { contentType: file.type });
   if (error) throw error;
   return path;
 }
