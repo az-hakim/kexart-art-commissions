@@ -44,29 +44,28 @@ export const submitCommission = createServerFn({ method: "POST" })
     // Honeypot hit: pretend it worked so the bot does not retry.
     if (data.website && data.website.trim() !== "") return { ok: true as const };
 
+    // Two UUIDs stripped of dashes: a 64-character token nobody can guess. It is
+    // generated here rather than read back, because anonymous visitors may insert into
+    // `commissions` but may never select from it.
+    const token = `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`;
+
     const sb = serverPublicClient();
-    const { data: row, error } = await sb
-      .from("commissions")
-      .insert({
-        name: data.name,
-        email: data.email,
-        inquiry_type: data.inquiryType,
-        message: data.message,
-        artwork_id: data.artworkId ?? null,
-        // Two UUIDs stripped of dashes: a 64-character token nobody can guess.
-        access_token: `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`,
-      })
-      .select("id, access_token")
-      .single();
+    const { error } = await sb.from("commissions").insert({
+      name: data.name,
+      email: data.email,
+      inquiry_type: data.inquiryType,
+      message: data.message,
+      artwork_id: data.artworkId ?? null,
+      access_token: token,
+    });
 
     if (error) {
       console.error("[commission] insert failed", error.message);
       return { ok: false as const, message: friendly(error.message) };
     }
 
-    const commission = row as unknown as { id: string; access_token: string };
     const origin = siteUrl();
-    const link = origin ? `${origin}/track/${commission.access_token}` : null;
+    const link = origin ? `${origin}/track/${token}` : null;
     const studio = process.env["STUDIO_NOTIFY_EMAIL"] ?? process.env["CONTACT_EMAIL"] ?? "";
 
     if (emailConfigured()) {
