@@ -149,6 +149,27 @@ and the studio an alert. Emails go through Resend's REST API; with no `RESEND_AP
 site keeps working and only skips sending. `EMAIL_FROM` must be on a domain verified in
 Resend, and `STUDIO_NOTIFY_EMAIL` is where new inquiries are announced.
 
+Connecting Resend:
+
+1. Create an account at <https://resend.com> and add the sending domain (Domains → Add
+   Domain). Add the DNS records Resend shows — SPF, DKIM (`resend._domainkey`) and the
+   `send.` MX record — then wait for the domain to read **Verified**.
+2. Create an API key (API Keys → Create, sending permission only). It looks like
+   `re_…`; it is shown once.
+3. Set three variables in Vercel → Settings → Environment Variables (Production):
+
+   | Name                  | Value                                   |
+   | --------------------- | --------------------------------------- |
+   | `RESEND_API_KEY`      | `re_…` (mark it sensitive)              |
+   | `EMAIL_FROM`          | `IsratArt <hello@yourdomain.com>`       |
+   | `STUDIO_NOTIFY_EMAIL` | where new inquiries should land         |
+
+4. Redeploy (`vercel --prod --yes`) so the runtime picks them up, then submit a real
+   inquiry on `/commission` and confirm both the customer and studio emails arrive.
+
+Until the domain is verified you can test with `EMAIL_FROM=onboarding@resend.dev`, but
+Resend only delivers that sender to the address that owns the Resend account.
+
 ### Commission flow
 
 `/commission` (and the forms on the home and artwork pages) create a `commissions` row
