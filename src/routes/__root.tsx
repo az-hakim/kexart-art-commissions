@@ -17,7 +17,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { Toaster } from "../components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
-
+import { BRAND } from "@/lib/brand";
 
 function NotFoundComponent() {
   return (
@@ -84,13 +84,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IsratArt — Contemporary Artist & Commissions" },
+      { title: `${BRAND.name} — Contemporary Artist & Commissions` },
       {
         name: "description",
-        content:
-          "IsratArt Studio — abstract and contemporary paintings by Israt Rahman. Explore the gallery and commission a custom piece.",
+        content: `${BRAND.legalName} — abstract and contemporary paintings by Israt Rahman. Explore the gallery and commission a custom piece.`,
       },
-      { property: "og:title", content: "IsratArt — Contemporary Artist & Commissions" },
+      { property: "og:title", content: `${BRAND.name} — Contemporary Artist & Commissions` },
       {
         property: "og:description",
         content:
