@@ -1,21 +1,31 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 
-// The Lovable build targets Cloudflare. When Vercel runs the build it sets VERCEL=1, and
-// Nitro then needs its `vercel` preset so the output lands in `.vercel/output` (Build
-// Output API). Keeping this conditional leaves the Lovable/Cloudflare pipeline untouched.
+// Nitro's `vercel` preset writes `.vercel/output` (Build Output API). Locally and on any
+// other host the default preset is used.
 const isVercelBuild = Boolean(process.env["VERCEL"]);
 
 export default defineConfig({
-  ...(isVercelBuild ? { nitro: { preset: "vercel" } } : {}),
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+  server: {
+    host: "127.0.0.1",
+    port: 8080,
   },
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  plugins: [
+    tsconfigPaths({ projects: ["./tsconfig.json"] }),
+    tailwindcss(),
+    // `server.entry` points TanStack Start at src/server.ts, our SSR error wrapper.
+    tanstackStart({ server: { entry: "server" } }),
+    viteReact(),
+    nitro(isVercelBuild ? { preset: "vercel" } : {}),
+  ],
 });
