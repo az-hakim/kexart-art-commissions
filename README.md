@@ -95,24 +95,27 @@ checks `public.is_admin()`. See `docs/ARCHITECTURE.md` for the guard.
 
 ## Deploy
 
-Built with `@lovable.dev/vite-tanstack-config` and Nitro. Pushing to `main` syncs back to
-Lovable, so `bun run build` and `bun run lint` must pass before pushing. Never force-push,
-rebase or amend pushed commits (see `AGENTS.md` §0).
+The app is a plain Vite + TanStack Start build; Nitro emits the server output. `bun run
+build` and `bun run lint` must pass before pushing to `main`. Never force-push, rebase or
+amend pushed commits (see `AGENTS.md` §0).
 
 ### Vercel
 
-A parallel production deployment lives at <https://kexart-art-commissions.vercel.app>
-(project `tlessnoobs-projects/kexart-art-commissions`).
+Production lives at <https://kexart-art-commissions.vercel.app> (project
+`tlessnoobs-projects/kexart-art-commissions`).
 
-- `vite.config.ts` switches Nitro to the `vercel` preset when `VERCEL=1` is set, which is
-  what makes the build emit `.vercel/output`. Lovable's Cloudflare build is unchanged.
+- `vite.config.ts` switches Nitro to the `vercel` preset when `VERCEL` is set, which is what
+  makes the build emit `.vercel/output`. Vercel sets it for its own builds.
 - Four Production environment variables must exist in Vercel or the app renders without
   data: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (runtime) and `VITE_SUPABASE_URL`,
   `VITE_SUPABASE_PUBLISHABLE_KEY` (inlined at build time — a change requires a rebuild).
   Copy them **without** the surrounding quotes used in `.env`.
-- The app must be able to reach `SUPABASE_URL` from Vercel's network. A Lovable Cloud
-  proxy host (`https://c--<id>-prod.lovable.cloud`) is not reachable from outside Lovable
-  and returns Cloudflare 530, which leaves the gallery and admin without data.
+- Data lives on the Supabase project `kluuaiphdxntelojlese`
+  (`https://kluuaiphdxntelojlese.supabase.co`). That project is **shared with another app**:
+  only the objects created by `supabase/migrations` and the `artworks` storage bucket belong
+  to this site. Never drop, rewrite or reset its other schemas or tables.
+- Only public values may reach the browser (URL + publishable key). `service_role` / secret
+  keys exist for server-side jobs only and must never be committed or bundled.
 
 ```bash
 vercel link                    # once per clone

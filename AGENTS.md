@@ -7,8 +7,8 @@
 
 ## 0. Hard rules (never break these)
 
-1. **Lovable git safety.** This repo is connected to [Lovable](https://lovable.dev). Never force-push, rebase, amend, or squash commits that are already pushed. History rewrites break the Lovable sync and the owner can lose project history.
-2. **Keep `main` working.** Every commit pushed to the connected branch syncs back to Lovable. `bun run build` and `bun run lint` must pass before you push.
+1. **Git safety.** Never force-push, rebase, amend, or squash commits that are already pushed to `main`. The owner can lose project history.
+2. **Keep `main` working.** Vercel deploys `main`. `bun run build` and `bun run lint` must pass before you push.
 3. **No secrets in the client or in git.** Only the Supabase URL and the publishable (anon) key may ever reach the browser. The `service_role` key, payment secrets, email API keys, and webhook secrets live only in server-side env or Supabase secrets. Anything prefixed `VITE_` is public by definition.
 4. **RLS on every table, always.** No table ships without Row Level Security and explicit policies. Admin power comes from RLS plus roles, never from hiding a button.
 5. **Never edit applied migrations.** Add a new timestamped migration in `supabase/migrations/`. Never hand-edit generated files (e.g. generated Supabase types); regenerate them.
@@ -38,7 +38,7 @@ Brand/domain: the README references `kexart.com` and the working name "isratart"
 | Drag & drop | `@dnd-kit/*` (use it for gallery ordering) |
 | Charts | `recharts` (admin dashboard) |
 | Tooling | Bun (`bun.lock`), Vite, ESLint, Prettier, TypeScript |
-| Hosting build | Nitro via `@lovable.dev/vite-tanstack-config` |
+| Hosting build | Vite + TanStack Start, Nitro (`vercel` preset on Vercel) |
 
 Commands:
 
