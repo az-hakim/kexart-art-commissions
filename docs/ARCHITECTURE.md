@@ -8,28 +8,41 @@ not be edited.
 
 ```
 src/
-  routes/                  public pages + /_authenticated/admin
-  components/              ArtworkCard, SiteHeader/Footer, CommissionForm, Newsletter, ui/
+  routes/
+    index / gallery / work.$id / about / process / commission
+    track.$token.tsx          customer tracking page (noindex, unguessable URL)
+    sitemap[.]xml.ts          sitemap generated from live content
+    robots[.]txt.ts           robots.txt with the sitemap reference
+    api/client-error.ts       browser error sink (POST, throttled in the database)
+    auth.tsx                  studio sign-in
+    _authenticated/           server-guarded admin shell (admin*)
+  components/                 ArtworkCard, SiteHeader/Footer, CommissionForm, Newsletter, ui/
   lib/
-    api/                   (planned) one module per domain with typed query hooks
-    orders/                pure state machine + pricing (unit tested)
-    auth/roles.ts          pure role helpers (unit tested)
-    admin.functions.ts     server-verified admin session
-    brand.ts               brand strings (single source in code)
-    slug.ts                pure slug helpers (unit tested)
-    site.functions.ts      public data loader used by route loaders
-    images.ts              storage path -> /img/* URL
-    upload.ts              artwork upload/remove helpers
-  integrations/supabase/   generated client, server client, auth middleware, types
-supabase/migrations/       schema, RLS, storage policies
+    auth/roles.ts             pure role helpers (unit tested)
+    orders/                   pure state machine + pricing (unit tested)
+    schemas/                  zod schemas shared by forms and server functions
+    admin.functions.ts        server-verified admin session
+    commission.functions.ts   submit / track / message / email-update server functions
+    site.functions.ts         public data loader used by route loaders
+    email.ts                  Resend REST client + plain HTML templates (no SDK)
+    report-error.ts           client-side error reporter
+    supabase-server.ts        publishable-key server client, siteUrl(), rpc() typing
+    brand.ts                  brand strings (single source in code)
+    slug.ts                   pure slug helpers (unit tested)
+    images.ts                 storage path -> /img/* URL
+    upload.ts                 artwork upload/remove helpers
+  integrations/supabase/      generated client, auth middleware, types
+scripts/grant-admin.ts        one-off role grant, run with a secret key on a laptop
+supabase/migrations/          schema, RLS, storage policies, insert guards
 ```
 
 ### Data loading
 
 Every public page calls `siteQuery` (`src/lib/site.functions.ts`), a `createServerFn`
 that reads `site_settings`, `artworks`, `artwork_images` and visible `testimonials` with
-the publishable key and no session. Route loaders prime the TanStack Query cache so the
-first render is server-rendered and the client reuses it.
+the publishable key and no session. Route loaders prime the TanStack Query cache, and
+`setupRouterSsrQueryIntegration` in `src/router.tsx` dehydrates it into the HTML, so the
+first client render agrees with the server one.
 
 This single query is deliberate: the site is small and the tables are tiny. When the
 gallery grows, split it into per-domain query options (`src/lib/api/artworks.ts`, …) and
@@ -38,8 +51,9 @@ paginate rather than widening this loader.
 ### Auth and roles
 
 Supabase Auth with email + password. **Accounts are invite-only:** there is no signup
-form, the owner invites an address from Supabase → Authentication → Users, and the Team
-page (`grant_admin_by_email`) gives that account studio access.
+form, the owner creates the account in Supabase → Authentication → Users, and the Team
+page (`grant_admin_by_email`) gives it studio access. `scripts/grant-admin.ts` does the
+same from a laptop with a secret key that never enters the app.
 
 The generated `attachSupabaseAuth` middleware (`src/start.ts`) attaches the bearer token
 to server-function RPCs; `requireSupabaseAuth` validates it server-side.
@@ -57,6 +71,60 @@ button is never the control.
 the studio admin" action backed by `claim_first_admin()`. Once any admin exists the
 function returns `false` and cannot promote anyone.
 
+**Password change:** `/admin/team` re-authenticates with
+`supabase.auth.signInWithPassword` (so the current password is checked by Supabase, not by
+the browser) and then calls `supabase.auth.updateUser({ password })`. Validation lives in
+`src/lib/schemas/account.ts`.
+
+### Commissions
+
+```
+CommissionForm (client)
+  -> submitCommission server function (zod validated, honeypot checked)
+  -> generates a 64-char access_token client-side-of-the-server
+  -> supabase.from("commissions").insert(...)
+       guard_commission_insert (before insert):
+         commissions_open? max active requests? per-IP / per-email throttle?
+  -> sendEmail() x2 (customer confirmation + tracking link, studio alert)
+  -> /admin request inbox · customer follows it at /track/<token>
+```
+
+Anonymous visitors may insert into `commissions` but may never select from it, so the
+token is generated before the insert instead of being read back. The customer-facing read
+path is two security-definer RPCs:
+
+| RPC                                    | Access | Exposes                                                      |
+| -------------------------------------- | ------ | ------------------------------------------------------------ |
+| `get_commission_by_token(_token)`      | anon   | name, type, status, brief, quote, ETA, public note, messages |
+| `post_commission_message(_token,body)` | anon   | appends a `customer` message, throttled per IP               |
+
+`admin_notes`, the customer's email and every other row stay hidden. Admin replies and
+status/quote edits go through RLS-protected table access, and **Email update** sends the
+customer a notification through `sendEmail()`.
+
+Slots and abuse rules are enforced by `before insert` triggers, not by the UI: a stale or
+hand-crafted request cannot bypass them (see `docs/DATA_MODEL.md`).
+
+### Email
+
+`src/lib/email.ts` posts to Resend's REST API with `process.env.RESEND_API_KEY` and
+`EMAIL_FROM`; there is no SDK. Both variables are server-only — never `VITE_`-prefixed.
+When either is missing `sendEmail()` logs a skip and returns `{ skipped: true }`, so every
+page keeps working before a domain is verified. Templates are inline-styled tables built
+by `emailShell()`; all user text is escaped by `escapeHtml()` first.
+
+### Error reporting and analytics
+
+`reportClientError()` (`src/lib/report-error.ts`) is called from the root error boundary
+and from `window` `error`/`unhandledrejection` listeners. It `sendBeacon`s a small JSON
+body to `/api/client-error`, which inserts into `error_logs` with the publishable key;
+`guard_error_insert` throttles 20 reports per IP per 10 minutes. Admins can select the
+table under RLS, but there is no CMS screen for it yet — query it in the Supabase
+dashboard.
+
+`@vercel/analytics` is mounted in `__root.tsx`; it is a no-op in development and reports
+to Vercel Web Analytics in production when that feature is enabled for the project.
+
 ### Images
 
 Uploads go to the public `artworks` bucket. `uploadImage()` writes
@@ -65,29 +133,26 @@ Uploads go to the public `artworks` bucket. `uploadImage()` writes
 immutable cache header. Seed images live in `/public/artworks` and `/src/assets` and are
 referenced with a leading `/` or an imported URL, which `imageSrc()` passes through.
 
+### SEO
+
+Absolute URLs come from `SITE_URL` (server) and `VITE_SITE_URL` (client), both trimmed by
+`siteUrl()`. `/sitemap.xml` and `/robots.txt` are route handlers built from published
+content, not static files. Public pages set canonical links, OG/Twitter tags and JSON-LD
+(`Person` on the home page, `VisualArtwork` on artwork pages).
+
 ### Styling
 
 Tailwind CSS v4 with design tokens defined in `src/styles.css` (`--primary`, `--accent`,
 `--muted-foreground`, …). Use tokens, never raw colours. `font-display` is Fraunces,
 body text is Inter, loaded from Google Fonts in `__root.tsx`.
 
-## Data flow for a commission inquiry
-
-```
-CommissionForm (client)
-  -> supabase.from("commissions").insert({name,email,inquiry_type,message,artwork_id})
-  -> RLS "Anyone can submit" (status pinned to 'new', notes empty)
-  -> /admin (admin Select/notes)
-```
-
-Phase 3 replaces the direct insert with a validated server function, a real
-`commission_orders` record, an access token and emails.
-
 ## Conventions that matter
 
 - Server-only code in `*.server.ts` or inside `createServerFn` handlers — route files and
   `*.functions.ts` ship to the browser.
 - Money as integer minor units + currency; format with `formatMoney()` from
-  `src/lib/orders/pricing.ts`.
+  `src/lib/orders/pricing.ts`. Free-text quote fields on a live commission are the one
+  exception: the studio types what the customer should read.
 - Dates as UTC `timestamptz`, formatted with `date-fns` or `Intl`.
-- Zod validates every form and server-function input (to be adopted as new forms land).
+- Zod validates every form and server-function input (`src/lib/schemas/`), shared with the
+  browser where the same rules make a better error message.

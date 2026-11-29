@@ -1,9 +1,17 @@
 # Commission order flow
 
-Implemented today as **pure logic only** — `src/lib/orders/status.ts` and
-`src/lib/orders/pricing.ts`, covered by Vitest. The database tables, UI and emails that
-drive these transitions arrive in Phases 3–5. Until then `/commission` creates a simple
-`commissions` inquiry row.
+Two things exist, and they are deliberately not the same size:
+
+1. **The full ladder below** as pure logic — `src/lib/orders/status.ts` and
+   `src/lib/orders/pricing.ts`, covered by Vitest. Nothing enforces it in the database
+   yet, so it is a design reference, not live behaviour.
+2. **A lean live flow** on the `commissions` table: submit → review → status/quote →
+   two-way messages, with the customer following it at `/track/<access_token>`. There is
+   no deposit, payment proof, file upload or state transition guard in the database.
+
+When Phases 4–5 land, the tables and triggers move to the ladder below; until then treat
+status as a label the studio sets, restricted to `new`, `in_discussion`, `accepted`,
+`in_progress`, `completed`, `declined`.
 
 ## Ladder
 
@@ -39,12 +47,29 @@ Quotes are a list of `{label, amountMinor}` lines (base, add-ons, adjustments) i
 minor units with a currency. `buildQuote()` returns total, deposit (default 50 %) and
 balance. Totals are computed server-side; the client preview is advisory only.
 
+## Live lean flow today
+
+```
+/commission form -> commissions row (64-char access_token)
+  -> customer email with /track/<token> + studio alert
+  -> studio sets status / quote / deposit / ETA / public note in /admin
+  -> "Email update" notifies the customer with the same link
+  -> customer reads the status and replies at /track/<token> (throttled RPC)
+  -> studio replies from the admin thread
+```
+
+Status labels shown to the customer: being reviewed, in discussion, accepted — waiting
+for deposit, in progress, completed, declined (`STATUS_LABELS` in
+`src/lib/commission.functions.ts`). Quote, deposit and ETA are free-text strings today,
+not integers with a currency.
+
 ## Not built yet
 
 - Database enforcement of the transitions (a transition-checking trigger/function).
 - `order_status_history` append-only audit rows written on every change.
 - Idempotent transitions (double-click or retried webhook must not advance twice).
-- Access-token tracking links (`/order/$orderNumber?token=`), long random and revocable.
-- Quote expiry checks, reminders, notifications.
+- `/order/$orderNumber?token=` URLs (today's link is `/track/<access_token>`).
+- Quote expiry checks, reminders, scheduled notifications.
 - Payments: manual bKash/Nagad/bank proof confirmation (v1), hosted card/PayPal (v2).
-- Admin kanban/table and the customer timeline UI.
+- Reference and deliverable uploads, signed-URL downloads, revision counters.
+- Admin kanban view and the customer status timeline.

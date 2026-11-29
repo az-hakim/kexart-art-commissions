@@ -25,15 +25,62 @@ what is verifiably working.
 - Verified: `supabase db reset` + RLS/role checks in Postgres, and the three
   `/admin` access paths in the browser (signed out / customer / admin).
 
-## Phase 2 — Gallery + CMS ⬜ Next
+## Phase 2 — Gallery + CMS 🟡 Partly done
 
-Blocked on: nothing technical. Scope: gallery tables with `slug`, `status`,
-`availability`, `price_minor`/`currency`, `deleted_at`, SEO fields; `artwork_images.alt_text`
-(required) + dimensions; client image pipeline (480/960/1600 webp); admin publish /
-unpublish / reorder with soft delete; public `/gallery` and detail page with lightbox and
-per-artwork metadata.
+Shipped: public `/gallery` and `/work/$id`, the admin gallery manager (create, edit,
+reorder with `@dnd-kit`, extra images, feature toggle, publish/unpublish), the public
+`artworks` bucket served through `/img/*`, `deleted_at` soft delete with **Removed** /
+restore / double-confirmed permanent delete, and per-page SEO.
 
-## Phases 3–7 ⬜
+Still open: `slug`/`status`/`availability`/`price_minor` columns, required alt text per
+image, the client-side image pipeline (480/960/1600 webp variants), categories/series/
+tags.
 
-Commission catalogue and request form; order management and customer tracking; payments
-and delivery; content/SEO/polish; launch. See `AGENTS.md` §11 for the full scope.
+## Phase 3 — Commission catalogue + request form 🟡 Partly done
+
+Shipped: inquiry form on `/`, `/commission` and artwork pages, zod-validated server
+function, 64-char tracking token, both confirmation emails, honeypot, and database-side
+slot + throttle guards (`guard_commission_insert`) with the open/closed switch, maximum
+active requests and closed message in `/admin/site`.
+
+Still open: `commission_types` / `commission_options` catalogue with real pricing,
+multi-step request form with reference uploads, terms acceptance and versioning.
+
+## Phase 4 — Order management + customer tracking 🟡 Partly done
+
+Shipped: admin request inbox with status, quote fields (`quoted_total`, `deposit_amount`,
+`eta`), public note, internal notes, a two-way message thread, a copyable tracking link and
+an **Email update** action; the customer-facing `/track/<token>` page (status, quote,
+thread, reply) backed by two security-definer RPCs.
+
+Still open: the database-enforced state machine and `order_status_history`, idempotent
+transitions, quote expiry, reminders, revision counters, file uploads, kanban view,
+`KX-YYYY-NNNN` order numbers.
+
+## Phase 5 — Payments + delivery ⬜ Not started
+
+Manual bKash/Nagad/bank proof submission and admin confirmation, the final-payment gate,
+signed-URL delivery, refunds. Until this lands, **no payment is taken and no file is
+delivered through the site** — the thread is where those arrangements happen.
+
+## Phase 6 — Content + polish 🟡 Partly done
+
+Shipped: site-content editor, testimonials, newsletter list with CSV export, generated
+`sitemap.xml` / `robots.txt`, canonical links, OG tags, `Person` and `VisualArtwork`
+JSON-LD, friendly 404 and error boundaries, client error reporting to `error_logs`, Vercel
+Web Analytics, and the admin password-change form.
+
+Still open: editable Terms/Privacy/FAQ pages, contact inbox, dashboard charts, audit log,
+reminders, the accessibility and performance pass (focus trap in the lightbox, alt text,
+image variants).
+
+## Phase 7 — Launch 🟡 In progress
+
+- Hosted on Vercel at <https://kexart-art-commissions.vercel.app>; Supabase project
+  `kluuaiphdxntelojlese` in production use.
+- Owner account created and granted `admin`.
+- Remaining before a public launch: real copy and artwork (the seeded pieces are demo
+  content), a custom domain with `SITE_URL` / `VITE_SITE_URL` updated, Resend connected
+  with a verified sending domain, a working `STUDIO_NOTIFY_EMAIL` mailbox (the current
+  `studio@isratart.com` has no MX record), Web Analytics switched on, and the §10 security
+  checklist walked through against production.

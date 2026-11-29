@@ -74,8 +74,10 @@ RLS is enabled on every table. Roles live in `user_roles`, checked through
 | `/about`      | Artist story, portrait, quote                                              |
 | `/process`    | How a commission works                                                     |
 | `/commission` | Offer details + inquiry form                                               |
+| `/track/$token` | Customer commission tracking, quote and messages (no account, `noindex`)  |
 | `/auth`       | Admin sign-in                                                              |
 | `/admin`      | Admin shell (requests, gallery, testimonials, newsletter, site copy, team) |
+| `/sitemap.xml`, `/robots.txt` | Generated from published content                             |
 
 ## How the CMS works
 
@@ -85,7 +87,8 @@ RLS is enabled on every table. Roles live in `user_roles`, checked through
 2. Sign in at `/auth`. On a fresh project with exactly one account, the sign-in page
    offers a one-time "make this the studio admin" action; after that it is disabled.
 3. Non-admins are refused: `/admin` redirects to `/auth?denied=no-access`.
-4. **Requests** — incoming inquiries, status, private notes, email link.
+4. **Requests** — incoming inquiries with status, quote/deposit/ETA, public note, private
+   notes, a two-way message thread, a copyable tracking link and an **Email update** action.
 5. **Gallery** — add/edit artworks, drag cards to reorder, extra photos per piece.
    Uploaded images go to the public `artworks` bucket and are served through `/img/*`.
 6. **Site content** — every headline, bio paragraph, stat, process step and social link.
@@ -110,10 +113,12 @@ Production lives at <https://kexart-art-commissions.vercel.app> (project
 
 - `vite.config.ts` switches Nitro to the `vercel` preset when `VERCEL` is set, which is what
   makes the build emit `.vercel/output`. Vercel sets it for its own builds.
-- Four Production environment variables must exist in Vercel or the app renders without
-  data: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (runtime) and `VITE_SUPABASE_URL`,
-  `VITE_SUPABASE_PUBLISHABLE_KEY` (inlined at build time — a change requires a rebuild).
-  Copy them **without** the surrounding quotes used in `.env`.
+- These Production variables must exist in Vercel or the app renders without data:
+  `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (read at runtime), `VITE_SUPABASE_URL`,
+  `VITE_SUPABASE_PUBLISHABLE_KEY` (inlined at build time — a change needs a rebuild),
+  `SITE_URL`, `VITE_SITE_URL` and `STUDIO_NOTIFY_EMAIL`. Copy them **without** the
+  surrounding quotes used in `.env`. `RESEND_API_KEY` and `EMAIL_FROM` are optional until
+  email is connected; adding them also needs a redeploy because they are read at runtime.
 - Data lives on the Supabase project `kluuaiphdxntelojlese`
   (`https://kluuaiphdxntelojlese.supabase.co`). That project is **shared with another app**:
   only the objects created by `supabase/migrations` and the `artworks` storage bucket belong
@@ -187,6 +192,45 @@ enforces all three, so a stale page cannot slip a request through.
 Artworks are soft-deleted: removing one in the CMS moves it to **Removed**, where it can be
 restored or deleted permanently (confirmed twice).
 
+### Abuse protection
+
+Nothing here relies on the browser behaving. `before insert` triggers on `commissions`,
+`newsletter_subscribers` and `error_logs` reject a request when commissions are closed,
+when every slot is taken, or when the sender is over the limit (4 inquiries per IP per
+hour, 1 per address per 2 minutes; separate windows for the newsletter and error
+reports). Rejections surface as plain sentences — "All commission slots are full right
+now." — and both public forms also carry a hidden honeypot field that swallows bot
+submissions silently.
+
+### SEO
+
+`/sitemap.xml` and `/robots.txt` are generated from live content, every public page sets a
+canonical link and OG/Twitter tags, and the home page and each artwork emit JSON-LD
+(`Person`, `VisualArtwork`). Every absolute URL comes from `SITE_URL` /
+`VITE_SITE_URL`, so moving to a custom domain is two variables and a redeploy.
+
+### Error visibility and analytics
+
+Unhandled browser errors and promise rejections are sent to `/api/client-error`, which
+writes them to the `error_logs` table (message, stack, path, user agent; throttled per IP).
+There is no admin screen for it yet — read it in the Supabase SQL editor:
+
+```sql
+select created_at, path, left(message, 160) as message
+from public.error_logs
+order by created_at desc
+limit 50;
+```
+
+`@vercel/analytics` is mounted in the root route. Page views only show up once **Web
+Analytics** is enabled for the project in the Vercel dashboard.
+
+### Admin password
+
+`/admin/team` has a **Your password** card: current password, new password, confirm. It
+re-authenticates with Supabase before calling `updateUser`, so the current password is
+verified server-side rather than trusted from the form.
+
 ## Docs
 
 - [`docs/AUDIT.md`](docs/AUDIT.md) — prioritised findings from the Phase 0 audit
@@ -194,3 +238,4 @@ restored or deleted permanently (confirmed twice).
 - [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — current schema and target schema
 - [`docs/ORDER_FLOW.md`](docs/ORDER_FLOW.md) — commission ladder and state machine
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — open questions for the owner
+- [`docs/PHASES.md`](docs/PHASES.md) — phase progress and what is left

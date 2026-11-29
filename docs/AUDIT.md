@@ -45,14 +45,14 @@ granted access on the Team page); the layout never calls the bootstrap RPC; and
 and returns `false` instead of promoting anyone once staff exist. Verified in Postgres:
 a signed-in customer calling it gets `false` and keeps exactly one role.
 
-### 4. Order data model does not exist yet — Open (Phases 3–5)
+### 4. Order data model does not exist yet — Partly addressed (Phases 4–5)
 
 `commissions` is a single inquiry table with `status` and `notes`. There is no quote,
 deposit, token-based tracking, messaging, file upload or payment record. The state
 machine and pricing are now written as pure modules (`src/lib/orders/`) with tests, but
 are not wired to the database yet.
 
-### 5. Public insert policies are broad — Open (Phase 3)
+### 5. Public insert policies are broad — Fixed (insert guards)
 
 `commissions` and `newsletter_subscribers` allow anonymous `insert` directly.
 `AGENTS.md` §5 wants these behind a validated, rate-limited server function. Column
@@ -111,7 +111,7 @@ Added `AUDIT`, `ARCHITECTURE`, `DATA_MODEL`, `ORDER_FLOW` and `DECISIONS`.
 
 ## P2 — polish
 
-### 13. Missing SEO surface — Open (Phase 6)
+### 13. Missing SEO surface — Fixed
 
 Per-route `head()` metadata exists on every page and `robots.txt` is present, but there
 is no `sitemap.xml`, no canonical URLs, no OG image per artwork and no JSON-LD
@@ -129,7 +129,7 @@ artwork detail hero has no explicit aspect ratio, so it can shift layout.
 `artwork_images` has no `alt_text` column; gallery cards derive alt text from the title
 and thumbnails use `alt=""`. The CMS needs a required alt field per image.
 
-### 16. No rate limiting or honeypot on public forms — Open (Phase 3)
+### 16. No rate limiting or honeypot on public forms — Fixed
 
 Both the inquiry form and the newsletter form post straight to Supabase.
 
@@ -143,7 +143,7 @@ Many shadcn components (`menubar`, `carousel`, `resizable`, `command`, `calendar
 installed but never imported. Keep shadcn components, prune unused dependencies in one
 reviewed commit after the feature set stabilises.
 
-### 18. Soft delete not implemented — Open
+### 18. Soft delete not implemented — Fixed
 
 `AGENTS.md` §0 rule 6 requires `deleted_at` for artworks and orders. The current
 `artworks` delete is a hard delete that also removes storage objects. Add `deleted_at`
@@ -194,3 +194,24 @@ settings; role rows cascade when the auth user is deleted.
 
 Not verified: email, payments, storage uploads, and anything against the **production**
 Supabase project — all SQL was exercised on a local stack.
+
+---
+
+## Post-launch follow-ups (2026-11-29)
+
+Work done after the site went live on Vercel. Each item was verified, not just written.
+
+| #   | Finding                                | Outcome                                                                                                                                                                                                                                                                                               |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5   | Broad public inserts                   | `guard_commission_insert`, `guard_newsletter_insert` and `guard_error_insert` enforce closed slots, slot caps and per-IP/per-email throttles inside Postgres. Honeypots added to both public forms. Verified by attempting a direct INSERT while closed (`P0001: Commissions are closed right now.`). |
+| 13  | Missing SEO surface                    | `/sitemap.xml` and `/robots.txt` are generated route handlers (the static `public/robots.txt` was removed), canonical links and absolute `og:image` added, `Person` JSON-LD on the home page and `VisualArtwork` on artwork pages. Checked in the served HTML.                                        |
+| 16  | No rate limiting or honeypot           | See #5. Throttles are per IP and per email, and the tables are pruned to two days.                                                                                                                                                                                                                    |
+| 18  | Soft delete not implemented            | `artworks.deleted_at` plus a filtered public read policy; the CMS shows **Removed** with restore and a double-confirmed permanent delete.                                                                                                                                                             |
+| 4   | No order model                         | A lean flow on `commissions` now covers status, quote, deposit, ETA, public note, a two-way thread and a token tracking page. Payments, deliverables and the enforced state machine remain open (Phase 5).                                                                                            |
+| —   | Email was silently absent              | `src/lib/email.ts` sends through Resend's REST API (customer confirmation + studio alert, plus an admin **Email update** action). Inert until `RESEND_API_KEY` and `EMAIL_FROM` are set; it degrades to a logged skip.                                                                                |
+| —   | No visibility into client failures     | `/api/client-error` stores unhandled errors in `error_logs` (throttled, admin-readable, no CMS screen yet); `@vercel/analytics` added for page views.                                                                                                                                                 |
+| —   | Owner locked into a generated password | `/admin/team` gained a **Your password** form that re-authenticates and calls `supabase.auth.updateUser`; verified by changing the password, reverting it and signing in again.                                                                                                                       |
+
+Still open from this audit: #11 (demo copy and stock artwork), #14 (no image variants or
+compression), #15 (alt text optional), #17 (unused shadcn packages), #19 (lightbox and
+keyboard accessibility), #21 (CSP and security headers).
