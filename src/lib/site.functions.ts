@@ -109,11 +109,11 @@ export const defaultSettings = {
   hero_first_name: "Israt",
   hero_last_name: "Jahan",
   hero_intro:
-    "Abstract and contemporary works exploring identity, memory, and the spaces between. Based in Dhaka, exhibited worldwide.",
+    "Abstract and contemporary works exploring identity, memory, and the spaces between. Based in Rajshahi, exhibited worldwide.",
   hero_image_url: "",
   about_title: "Israt Jahan",
   about_bio:
-    "Working from a studio in Dhaka, Israt builds paintings that hold tension between abstraction and figure. Her practice begins with memory and ends in color — a slow, deliberate process of layering, scraping, and returning.",
+    "Working from a studio in Rajshahi, Israt builds paintings that hold tension between abstraction and figure. Her practice begins with memory and ends in color — a slow, deliberate process of layering, scraping, and returning.",
   about_image_url: "",
   about_quote: "Art is not what you see, but what you make others see.",
   about_quote_author: "Edgar Degas",

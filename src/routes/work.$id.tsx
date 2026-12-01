@@ -92,14 +92,14 @@ function WorkPage() {
   ].filter(([, v]) => v);
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 md:px-8">
+    <section className="mx-auto max-w-7xl px-5 py-8 sm:px-6 md:px-8 md:py-12">
       <Link
         to="/gallery"
         className="text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground"
       >
         ← Gallery
       </Link>
-      <div className="mt-6 grid grid-cols-1 gap-12 md:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">
           <img
             src={imageSrc(photos[active] ?? work.image_url)}
@@ -115,14 +115,20 @@ function WorkPage() {
                   aria-label={`View photo ${i + 1}`}
                   className={`overflow-hidden rounded-md ring-offset-2 ring-offset-background ${i === active ? "ring-2 ring-accent" : "opacity-70 hover:opacity-100"}`}
                 >
-                  <img src={imageSrc(p)} alt="" className="h-20 w-20 object-cover" />
+                  <img
+                    src={imageSrc(p)}
+                    alt=""
+                    className="h-16 w-16 object-cover sm:h-20 sm:w-20"
+                  />
                 </button>
               ))}
             </div>
           )}
         </div>
         <div className="md:col-span-5">
-          <h1 className="font-display text-4xl font-medium md:text-5xl">{work.title}</h1>
+          <h1 className="font-display text-3xl font-medium sm:text-4xl md:text-5xl">
+            {work.title}
+          </h1>
           <p className="mt-3 text-lg">
             {work.sold ? (
               <span className="text-muted-foreground">Sold</span>

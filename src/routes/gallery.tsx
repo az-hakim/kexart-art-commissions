@@ -35,21 +35,23 @@ function GalleryPage() {
   const visible = active === "All" ? works : works.filter((w) => w.category === active);
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-16 md:px-8">
-      <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:px-8 md:py-16">
+      <div className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="eyebrow mb-3">Collection</p>
-          <h1 className="font-display text-4xl font-medium md:text-5xl">Selected Works</h1>
+          <h1 className="font-display text-3xl font-medium sm:text-4xl md:text-5xl">
+            Selected Works
+          </h1>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
           {categories.map((c) => (
             <button
               key={c}
               onClick={() => setActive(c)}
               className={
                 active === c
-                  ? "rounded-full bg-primary px-4 py-2 text-xs uppercase tracking-wider text-primary-foreground"
-                  : "rounded-full border border-foreground/15 bg-transparent px-4 py-2 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                  ? "min-h-10 shrink-0 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-xs uppercase tracking-wider text-primary-foreground"
+                  : "min-h-10 shrink-0 whitespace-nowrap rounded-full border border-foreground/15 bg-transparent px-4 py-2.5 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
               }
             >
               {c}

@@ -32,11 +32,13 @@ function ProcessPage() {
     n: String(i + 1).padStart(2, "0"),
   }));
   return (
-    <section className="bg-primary py-20 text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-6 md:px-8">
+    <section className="bg-primary py-14 text-primary-foreground md:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
         <p className="eyebrow mb-4">{st.process_intro}</p>
-        <h1 className="mb-14 font-display text-4xl font-medium md:text-5xl">The Process</h1>
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <h1 className="mb-10 font-display text-3xl font-medium sm:text-4xl md:mb-14 md:text-5xl">
+          The Process
+        </h1>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
           {steps.map((s, i) => (
             <div
               key={s.n}
@@ -50,7 +52,7 @@ function ProcessPage() {
             </div>
           ))}
         </div>
-        <div className="mt-16">
+        <div className="mt-12 md:mt-16">
           <Link
             to="/commission"
             className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary-foreground hover:text-primary"

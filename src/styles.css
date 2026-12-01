@@ -113,6 +113,13 @@
   animation: fade-up 0.6s ease 0.3s both;
 }
 
+/* Respect the OS motion preference: entrance animations are decorative. */
+@media (prefers-reduced-motion: reduce) {
+  [class*="fade-up"] {
+    animation: none !important;
+  }
+}
+
 @utility eyebrow {
   font-size: 11px;
   text-transform: uppercase;

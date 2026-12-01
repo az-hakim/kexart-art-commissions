@@ -31,11 +31,11 @@ function CommissionPage() {
   const { data } = useSuspenseQuery(siteQuery);
   const st = data.settings ?? defaultSettings;
   return (
-    <section className="mx-auto max-w-7xl px-6 py-20 md:px-8">
-      <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-16">
+    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:px-8 md:py-20">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
         <div className="fade-up">
           <p className="eyebrow mb-4">Commissions</p>
-          <h1 className="mb-6 font-display text-4xl font-medium leading-tight md:text-5xl">
+          <h1 className="mb-6 font-display text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
             Let's create something together
           </h1>
           <CommissionDetails st={st} showEmail />

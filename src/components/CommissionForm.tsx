@@ -111,8 +111,9 @@ export function CommissionForm({
           type="text"
           required
           maxLength={120}
+          autoComplete="name"
           placeholder="Your full name"
-          className="w-full border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
+          className="min-h-11 w-full border-b border-input bg-transparent pb-2 text-base transition-colors focus:border-accent focus:outline-none md:text-sm"
         />
       </div>
       <div>
@@ -128,8 +129,10 @@ export function CommissionForm({
           type="email"
           required
           maxLength={255}
+          autoComplete="email"
+          inputMode="email"
           placeholder="you@example.com"
-          className="w-full border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
+          className="min-h-11 w-full border-b border-input bg-transparent pb-2 text-base transition-colors focus:border-accent focus:outline-none md:text-sm"
         />
       </div>
       <div>
@@ -143,7 +146,7 @@ export function CommissionForm({
           id="type"
           name="type"
           defaultValue={defaultType ?? "Portrait Commission"}
-          className="w-full border-b border-input bg-transparent pb-2 text-sm text-muted-foreground transition-colors focus:border-accent focus:outline-none"
+          className="min-h-11 w-full border-b border-input bg-transparent pb-2 text-base text-muted-foreground transition-colors focus:border-accent focus:outline-none md:text-sm"
         >
           {inquiryTypes.map((t) => (
             <option key={t}>{t}</option>
@@ -160,19 +163,19 @@ export function CommissionForm({
         <textarea
           id="message"
           name="message"
-          rows={3}
+          rows={4}
           required
           minLength={10}
           maxLength={5000}
           placeholder={placeholder ?? "Describe your vision, dimensions, and budget..."}
-          className="w-full resize-none border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
+          className="w-full resize-none border-b border-input bg-transparent pb-2 text-base transition-colors focus:border-accent focus:outline-none md:text-sm"
         />
       </div>
       <Turnstile onToken={setCaptchaToken} />
       <button
         type="submit"
         disabled={sending || (captchaRequired && captchaToken === "")}
-        className="w-full rounded-full bg-accent py-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-accent px-6 py-3.5 text-base font-medium text-accent-foreground transition-colors hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60 md:text-sm"
       >
         {sending ? "Sending..." : "Send Inquiry"}
       </button>

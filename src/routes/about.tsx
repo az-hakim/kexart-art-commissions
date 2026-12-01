@@ -11,13 +11,13 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Israt Jahan is a contemporary painter based in Dhaka, working between abstraction and figure. Exhibited worldwide, collected across three continents.",
+          "Israt Jahan is a contemporary painter based in Rajshahi, working between abstraction and figure. Exhibited worldwide, collected across three continents.",
       },
       { property: "og:title", content: "About the Artist — IsratArt" },
       {
         property: "og:description",
         content:
-          "Israt Jahan is a contemporary painter based in Dhaka, working between abstraction and figure.",
+          "Israt Jahan is a contemporary painter based in Rajshahi, working between abstraction and figure.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,8 +33,8 @@ function AboutPage() {
   const achievements = data.achievements ?? [];
   return (
     <>
-      <section className="mx-auto max-w-7xl px-6 py-16 md:px-8">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:px-8 md:py-16">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
           <div className="fade-up md:col-span-5">
             <img
               src={st.about_image_url ? imageSrc(st.about_image_url) : workPortrait}
@@ -47,21 +47,23 @@ function AboutPage() {
           </div>
           <div className="fade-up-1 md:col-span-7">
             <p className="eyebrow mb-4">The Artist</p>
-            <h1 className="mb-6 font-display text-4xl font-medium md:text-5xl">{st.about_title}</h1>
+            <h1 className="mb-5 font-display text-3xl font-medium sm:text-4xl md:text-5xl">
+              {st.about_title}
+            </h1>
             {st.about_bio.split(/\n\s*\n/).map((para, i) => (
               <p
                 key={i}
                 className={
                   i === 0
-                    ? "max-w-[52ch] text-lg leading-relaxed text-muted-foreground"
-                    : "mt-4 max-w-[52ch] leading-relaxed text-muted-foreground"
+                    ? "max-w-[52ch] text-base leading-relaxed text-muted-foreground sm:text-lg"
+                    : "mt-4 max-w-[52ch] text-sm leading-relaxed text-muted-foreground sm:text-base"
                 }
               >
                 {para}
               </p>
             ))}
             {st.about_quote && (
-              <blockquote className="mt-10 border-l-2 border-accent pl-6 font-display text-2xl italic leading-snug">
+              <blockquote className="mt-8 border-l-2 border-accent pl-5 font-display text-xl italic leading-snug md:mt-10 md:pl-6 md:text-2xl">
                 "{st.about_quote}"
                 {st.about_quote_author && (
                   <span className="mt-2 block text-sm not-italic text-muted-foreground">
@@ -84,16 +86,19 @@ function AboutPage() {
 
       {achievements.length > 0 && (
         <section className="border-t border-border">
-          <div className="mx-auto max-w-7xl px-6 py-16 md:px-8">
+          <div className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:px-8 md:py-16">
             <p className="eyebrow mb-3">Achievements</p>
-            <h2 className="mb-10 font-display text-3xl font-medium md:text-4xl">
+            <h2 className="mb-8 font-display text-2xl font-medium sm:text-3xl md:mb-10 md:text-4xl">
               Exhibitions &amp; recognition
             </h2>
-            <div className="space-y-12">
+            <div className="space-y-10 md:space-y-12">
               {achievements.map((a) => (
-                <article key={a.id} className="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
+                <article
+                  key={a.id}
+                  className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-8"
+                >
                   {a.image_url && (
-                    <div className="md:col-span-4">
+                    <div className="mx-auto w-full max-w-xs md:col-span-4 md:mx-0 md:max-w-none">
                       <img
                         src={imageSrc(a.image_url)}
                         alt={a.title}
@@ -104,7 +109,7 @@ function AboutPage() {
                   )}
                   <div className={a.image_url ? "md:col-span-8" : "md:col-span-12"}>
                     {a.year && <span className="eyebrow">{a.year}</span>}
-                    <h3 className="mt-2 font-display text-2xl font-medium">{a.title}</h3>
+                    <h3 className="mt-2 font-display text-xl font-medium sm:text-2xl">{a.title}</h3>
                     {a.description.split(/\n\s*\n/).map((para, i) => (
                       <p
                         key={i}
