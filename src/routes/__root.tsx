@@ -139,11 +139,26 @@ function RootComponent() {
   useEffect(() => {
     const onError = (event: ErrorEvent) => reportClientError(event.error ?? event.message);
     const onRejection = (event: PromiseRejectionEvent) => reportClientError(event.reason);
+    /**
+     * A new deploy replaces the hashed chunks, so a tab that was opened before it fails to
+     * lazy-load the next route. Vite reports it here; reload once instead of showing an
+     * error page. The timestamp stops a reload loop if the chunk really is missing.
+     */
+    const onPreloadError = (event: Event) => {
+      event.preventDefault();
+      const key = "chunk-reload-at";
+      const last = Number(sessionStorage.getItem(key) ?? 0);
+      if (Date.now() - last < 10_000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+      window.location.reload();
+    };
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);
+    window.addEventListener("vite:preloadError", onPreloadError);
     return () => {
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onRejection);
+      window.removeEventListener("vite:preloadError", onPreloadError);
     };
   }, []);
 
