@@ -20,7 +20,7 @@ export function ArtworkCard({
           width={1024}
           height={1024}
           loading="lazy"
-          className="aspect-square w-full bg-secondary object-cover outline-1 -outline-offset-1 outline-black/5 transition-transform duration-500 group-hover:scale-[1.03]"
+          className="aspect-square w-full bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5 transition-transform duration-500 group-hover:scale-[1.02]"
         />
         {work.sold ? (
           <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-[10px] uppercase tracking-wider text-foreground">
