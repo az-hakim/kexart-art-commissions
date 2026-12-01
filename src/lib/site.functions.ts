@@ -133,7 +133,7 @@ export const defaultSettings = {
   waitlist_text: "Commissions are closed for now. Get in touch and I'll write when a slot opens.",
   turnaround: "4–6 weeks",
   starting_price: "$400",
-  contact_email: "studio@isratart.com",
+  contact_email: "ishratj500@gmail.com",
   instagram_url: "",
   behance_url: "",
 };

@@ -13,7 +13,7 @@ export const BRAND = {
   /** Longer form for copyright lines and prose. */
   legalName: "IsratArt Studio",
   /** Fallback when `site_settings.contact_email` is empty. */
-  contactEmail: "studio@isratart.com",
+  contactEmail: "ishratj500@gmail.com",
   /** Used in page titles as `<page> — <titleSuffix>`. */
   titleSuffix: "IsratArt",
 } as const;
