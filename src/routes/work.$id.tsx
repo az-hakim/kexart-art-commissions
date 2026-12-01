@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { siteQuery } from "@/lib/site.functions";
-import { imageSrc } from "@/lib/images";
+import { imageSrc, imageSrcSet } from "@/lib/images";
 import { CommissionForm } from "@/components/CommissionForm";
 
 export const Route = createFileRoute("/work/$id")({
@@ -27,9 +27,8 @@ export const Route = createFileRoute("/work/$id")({
       };
     const title = `${loaderData.title} — IsratArt`;
     const origin = import.meta.env["VITE_SITE_URL"] ?? "";
-    const image = loaderData.image?.startsWith("http")
-      ? loaderData.image
-      : `${origin}${loaderData.image ?? ""}`;
+    // Uploaded images are storage paths; they are published through /img/*.
+    const image = loaderData.image ? `${origin}${imageSrc(loaderData.image)}` : "";
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "VisualArtwork",
@@ -83,6 +82,10 @@ function WorkPage() {
     ...data.images.filter((i) => i.artwork_id === id).map((i) => i.image_url),
   ];
   const [active, setActive] = useState(0);
+  const activeUrl = photos[active] ?? work.image_url;
+  // Only the cover has a stored size; extra gallery photos fall back to a square box.
+  const activeWidth = active === 0 ? work.image_width : 0;
+  const activeHeight = active === 0 ? work.image_height : 0;
   const purchasable = work.for_sale && !work.sold;
   const details = [
     ["Medium", work.medium],
@@ -102,9 +105,14 @@ function WorkPage() {
       <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">
           <img
-            src={imageSrc(photos[active] ?? work.image_url)}
+            src={imageSrc(activeUrl)}
+            srcSet={imageSrcSet(activeUrl, activeWidth)}
+            sizes="(min-width: 768px) 58vw, 92vw"
             alt={work.title}
-            className="w-full rounded-lg bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5"
+            width={activeWidth || 1024}
+            height={activeHeight || 1024}
+            decoding="async"
+            className="h-auto w-full rounded-lg bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5"
           />
           {photos.length > 1 && (
             <div className="mt-4 flex flex-wrap gap-3">

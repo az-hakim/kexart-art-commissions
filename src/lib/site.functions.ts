@@ -4,6 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Artwork = Database["public"]["Tables"]["artworks"]["Row"];
+
+/**
+ * An artwork as the public site reads it: generated Supabase types predate the
+ * `image_width` / `image_height` columns (schema changes are never hand-edited into
+ * `src/integrations/supabase/types.ts`), so they are added here.
+ */
+export type ArtworkFull = Artwork & { image_width: number; image_height: number };
 export type ArtworkImage = Database["public"]["Tables"]["artwork_images"]["Row"];
 export type Testimonial = Database["public"]["Tables"]["testimonials"]["Row"];
 export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"];
@@ -77,7 +84,7 @@ export const getSiteData = createServerFn({ method: "GET" }).handler(async () =>
   for (const r of [s, a, img, t, ach]) if (r.error) console.error(r.error);
   return {
     settings: (s.data ?? null) as SiteSettings | null,
-    artworks: (a.data ?? []) as Artwork[],
+    artworks: (a.data ?? []) as ArtworkFull[],
     images: (img.data ?? []) as ArtworkImage[],
     testimonials: (t.data ?? []) as Testimonial[],
     achievements: (ach.data ?? []) as Achievement[],

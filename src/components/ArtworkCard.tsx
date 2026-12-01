@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import type { Artwork } from "@/lib/site.functions";
-import { imageSrc } from "@/lib/images";
+import type { ArtworkFull } from "@/lib/site.functions";
+import { imageSrc, imageSrcSet } from "@/lib/images";
 
 export function ArtworkCard({
   work,
   className,
   detail,
 }: {
-  work: Artwork;
+  work: ArtworkFull;
   className?: string;
   detail?: boolean;
 }) {
@@ -16,10 +16,13 @@ export function ArtworkCard({
       <div className="relative overflow-hidden rounded-lg">
         <img
           src={imageSrc(work.image_url)}
+          srcSet={imageSrcSet(work.image_url, work.image_width)}
+          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
           alt={`${work.title}${work.medium ? ` — ${work.medium}` : ""}`}
-          width={1024}
-          height={1024}
+          width={work.image_width || 1024}
+          height={work.image_height || 1024}
           loading="lazy"
+          decoding="async"
           className="aspect-square w-full bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5 transition-transform duration-500 group-hover:scale-[1.02]"
         />
         {work.sold ? (
