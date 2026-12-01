@@ -2,11 +2,12 @@
 
 Two sections: what exists **now** (migrations `20261003074220`, `20261003074241`,
 `20261005182316`, `20261129090000`, `20261129100000`, `20261129100500`,
-`20261129120000`) and the **target** model from `AGENTS.md` §5 that later phases migrate
-towards.
+`20261129120000`, `20261130090000`) and the **target** model from `AGENTS.md` §5 that
+later phases migrate towards.
 
 `20261129120000_followups.sql` is the post-launch migration: soft delete, commission
 slots, insert throttling, the quote/tracking columns and RPCs, and `error_logs`.
+`20261130090000_admin_audit_log.sql` adds the admin activity log and its triggers.
 
 ## Current schema
 
@@ -44,14 +45,16 @@ transaction that creates it.
 | `commission_messages` | `commission_id (cascade), sender ('customer','artist'), body (1–4000), created_at`                                                                                                                                                                                                                                             | admin all; customers reach it only through the token RPCs, never by table access                    |
 | `submission_throttle` | `bucket, identifier, created_at`, pruned to 2 days on every hit                                                                                                                                                                                                                                                                | **no policies** — only the security-definer functions touch it                                      |
 | `error_logs`          | `message (1–2000), stack (≤8000), path (≤300), user_agent (≤500), created_at`                                                                                                                                                                                                                                                  | anon/authenticated insert behind `guard_error_insert`, admin read                                   |
+| `admin_audit_log`     | `actor_id, actor_email, action ('insert','update','delete'), entity, entity_id, changed jsonb, created_at` (append-only, indexed by `created_at desc`)                                                                                                                                                                         | admin read only; **no** client insert/update/delete — `log_admin_change()` writes it                |
 
 ### Insert guards
 
-| Trigger                   | Table                    | Enforces                                                                                                  |
-| ------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `guard_commission_insert` | `commissions`            | `commissions_open`, active count < `max_active_commissions`, 4 per IP per hour, 1 per email per 2 minutes |
-| `guard_newsletter_insert` | `newsletter_subscribers` | 12 per IP per hour, 1 per email per 30 seconds                                                            |
-| `guard_error_insert`      | `error_logs`             | 20 per IP per 10 minutes                                                                                  |
+| Trigger                   | Table                    | Enforces                                                                                                                                           |
+| ------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `guard_commission_insert` | `commissions`            | `commissions_open`, active count < `max_active_commissions`, 4 per IP per hour, 1 per email per 2 minutes                                          |
+| `guard_newsletter_insert` | `newsletter_subscribers` | 12 per IP per hour, 1 per email per 30 seconds                                                                                                     |
+| `guard_error_insert`      | `error_logs`             | 20 per IP per 10 minutes                                                                                                                           |
+| `log_admin_change`        | 8 studio tables          | Logs staff inserts/updates/deletes to `admin_audit_log`; skips non-staff callers, `updated_at`-only saves, `access_token`, and text over 300 chars |
 
 ### Customer-facing RPCs
 
@@ -76,7 +79,9 @@ never by editing the files above.
   tracking link and the customer↔artist message thread exist in the lean form described
   above (`access_token`, `commission_messages`), not as `order_messages`.
 - **Catalogue:** `commission_types`, `commission_options`, `categories`, `series`, `tags`.
-- **Content:** `pages` (versioned terms), `faqs`, `contact_messages`, `admin_audit_log`.
+- **Content:** `pages` (versioned terms), `faqs`, `contact_messages`. (`admin_audit_log`
+  exists; it stores a per-row change log rather than the `diff` shape sketched in the
+  target model.)
 - **Artwork fields:** `slug`, `status`, `availability`, `price_minor` + `currency`,
   `published_at`, SEO fields; `artwork_images.alt_text` (required), `width`, `height`,
   `is_cover`, `kind`. (`deleted_at` and its filtered public policy are done.)

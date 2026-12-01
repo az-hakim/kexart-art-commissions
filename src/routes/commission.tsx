@@ -11,13 +11,13 @@ export const Route = createFileRoute("/commission")({
       {
         name: "description",
         content:
-          "Request a custom painting from Israt Rahman — portraits, abstract pieces, and custom works. Response within 48 hours.",
+          "Request a custom painting from Israt Jahan — portraits, abstract pieces, and custom works. Response within 48 hours.",
       },
       { property: "og:title", content: "Commission a Piece — IsratArt" },
       {
         property: "og:description",
         content:
-          "Request a custom painting from Israt Rahman — portraits, abstract pieces, and custom works.",
+          "Request a custom painting from Israt Jahan — portraits, abstract pieces, and custom works.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

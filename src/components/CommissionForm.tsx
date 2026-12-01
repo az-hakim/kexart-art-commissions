@@ -2,6 +2,10 @@ import { useState, type FormEvent } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { siteQuery, defaultSettings } from "@/lib/site.functions";
 import { submitCommission } from "@/lib/commission.functions";
+import { Turnstile } from "@/components/Turnstile";
+
+/** Mirrors the widget: a CAPTCHA is required only when a site key is configured. */
+const captchaRequired = Boolean(import.meta.env["VITE_TURNSTILE_SITE_KEY"]);
 
 const inquiryTypes = [
   "Purchase Inquiry",
@@ -21,6 +25,7 @@ export function CommissionForm({
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,6 +41,7 @@ export function CommissionForm({
           message: String(f.get("message") ?? ""),
           artworkId: artworkId ?? null,
           website: String(f.get("website") ?? ""),
+          turnstileToken: captchaToken,
         },
       });
       if (!result.ok) {
@@ -162,10 +168,11 @@ export function CommissionForm({
           className="w-full resize-none border-b border-input bg-transparent pb-2 text-sm transition-colors focus:border-accent focus:outline-none"
         />
       </div>
+      <Turnstile onToken={setCaptchaToken} />
       <button
         type="submit"
-        disabled={sending}
-        className="w-full rounded-full bg-accent py-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary"
+        disabled={sending || (captchaRequired && captchaToken === "")}
+        className="w-full rounded-full bg-accent py-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
       >
         {sending ? "Sending..." : "Send Inquiry"}
       </button>

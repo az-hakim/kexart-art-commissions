@@ -24,6 +24,7 @@ import { Route as ImgSplatRouteImport } from './routes/img.$'
 import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as WorkIdRouteImport } from './routes/work.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminActivityRouteImport } from './routes/_authenticated/admin.activity'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
 import { Route as AuthenticatedAdminSiteRouteImport } from './routes/_authenticated/admin.site'
 import { Route as AuthenticatedAdminSubscribersRouteImport } from './routes/_authenticated/admin.subscribers'
@@ -104,6 +105,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminActivityRoute =
+  AuthenticatedAdminActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminGalleryRoute =
   AuthenticatedAdminGalleryRouteImport.update({
     id: '/gallery',
@@ -147,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/img/$': typeof ImgSplatRoute
   '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
+  '/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
   '/admin/subscribers': typeof AuthenticatedAdminSubscribersRoute
@@ -167,6 +175,7 @@ export interface FileRoutesByTo {
   '/img/$': typeof ImgSplatRoute
   '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
+  '/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
   '/admin/subscribers': typeof AuthenticatedAdminSubscribersRoute
@@ -190,6 +199,7 @@ export interface FileRoutesById {
   '/img/$': typeof ImgSplatRoute
   '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
+  '/_authenticated/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/site': typeof AuthenticatedAdminSiteRoute
   '/_authenticated/admin/subscribers': typeof AuthenticatedAdminSubscribersRoute
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/img/$'
     | '/track/$token'
     | '/work/$id'
+    | '/admin/activity'
     | '/admin/gallery'
     | '/admin/site'
     | '/admin/subscribers'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/img/$'
     | '/track/$token'
     | '/work/$id'
+    | '/admin/activity'
     | '/admin/gallery'
     | '/admin/site'
     | '/admin/subscribers'
@@ -255,6 +267,7 @@ export interface FileRouteTypes {
     | '/img/$'
     | '/track/$token'
     | '/work/$id'
+    | '/_authenticated/admin/activity'
     | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/site'
     | '/_authenticated/admin/subscribers'
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/activity': {
+      id: '/_authenticated/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AuthenticatedAdminActivityRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/gallery': {
       id: '/_authenticated/admin/gallery'
       path: '/gallery'
@@ -425,6 +445,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminActivityRoute: typeof AuthenticatedAdminActivityRoute
   AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
   AuthenticatedAdminSiteRoute: typeof AuthenticatedAdminSiteRoute
   AuthenticatedAdminSubscribersRoute: typeof AuthenticatedAdminSubscribersRoute
@@ -434,6 +455,7 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminActivityRoute: AuthenticatedAdminActivityRoute,
   AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
   AuthenticatedAdminSiteRoute: AuthenticatedAdminSiteRoute,
   AuthenticatedAdminSubscribersRoute: AuthenticatedAdminSubscribersRoute,

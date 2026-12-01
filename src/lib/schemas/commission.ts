@@ -9,6 +9,8 @@ export const commissionInput = z.object({
   artworkId: z.string().uuid().nullish(),
   /** Honeypot: real visitors never fill this in. */
   website: z.string().max(200).optional(),
+  /** Cloudflare Turnstile token; only sent when the widget is rendered. */
+  turnstileToken: z.string().max(4096).optional(),
 });
 
 export type CommissionInput = z.infer<typeof commissionInput>;

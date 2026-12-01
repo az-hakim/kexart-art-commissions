@@ -71,11 +71,11 @@ export const asStats = (v: unknown): Stat[] => (Array.isArray(v) ? (v as Stat[])
 export const defaultSettings = {
   hero_eyebrow: "Contemporary Artist",
   hero_first_name: "Israt",
-  hero_last_name: "Rahman",
+  hero_last_name: "Jahan",
   hero_intro:
     "Abstract and contemporary works exploring identity, memory, and the spaces between. Based in Dhaka, exhibited worldwide.",
   hero_image_url: "",
-  about_title: "Israt Rahman",
+  about_title: "Israt Jahan",
   about_bio:
     "Working from a studio in Dhaka, Israt builds paintings that hold tension between abstraction and figure. Her practice begins with memory and ends in color — a slow, deliberate process of layering, scraping, and returning.",
   about_image_url: "",

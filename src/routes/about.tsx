@@ -11,13 +11,13 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Israt Rahman is a contemporary painter based in Dhaka, working between abstraction and figure. Exhibited worldwide, collected across three continents.",
+          "Israt Jahan is a contemporary painter based in Dhaka, working between abstraction and figure. Exhibited worldwide, collected across three continents.",
       },
       { property: "og:title", content: "About the Artist — IsratArt" },
       {
         property: "og:description",
         content:
-          "Israt Rahman is a contemporary painter based in Dhaka, working between abstraction and figure.",
+          "Israt Jahan is a contemporary painter based in Dhaka, working between abstraction and figure.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

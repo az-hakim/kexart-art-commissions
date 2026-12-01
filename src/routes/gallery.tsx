@@ -11,13 +11,13 @@ export const Route = createFileRoute("/gallery")({
       {
         name: "description",
         content:
-          "Browse selected paintings by Israt Rahman — abstract, portrait, landscape, and minimalist works.",
+          "Browse selected paintings by Israt Jahan — abstract, portrait, landscape, and minimalist works.",
       },
       { property: "og:title", content: "Gallery — IsratArt" },
       {
         property: "og:description",
         content:
-          "Browse selected paintings by Israt Rahman — abstract, portrait, landscape, and minimalist works.",
+          "Browse selected paintings by Israt Jahan — abstract, portrait, landscape, and minimalist works.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

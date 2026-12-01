@@ -1,12 +1,13 @@
-# Kexart — Israt's Art Showcase & Commissions
+# IsratArt — Israt Jahan's Art Showcase & Commissions
 
-Portfolio and commission site for the painter **Israt**. Visitors browse the gallery,
-read about the artist, and send a commission inquiry; Israt manages the gallery, site
-copy, testimonials, newsletter list and incoming requests from a custom admin at `/admin`.
+Portfolio and commission site for the painter **Israt Jahan**, branded **IsratArt**.
+Visitors browse the gallery, read about the artist, and send a commission inquiry; Israt
+manages the gallery, site copy, testimonials, newsletter list and incoming requests from
+a custom admin at `/admin`.
 
-Brand/domain is still open between **kexart.com** and **isratart** — see
-[`docs/DECISIONS.md`](docs/DECISIONS.md). Copy strings live in the `site_settings` table
-so the name can change without a code change.
+The brand is settled (see [`docs/DECISIONS.md`](docs/DECISIONS.md)); `isratart.com` has
+not been registered or pointed at Vercel yet. Copy strings live in the `site_settings`
+table and `src/lib/brand.ts`, so the name can change without touching components.
 
 ## Stack
 
@@ -34,6 +35,7 @@ Only **public** values belong in `.env`:
 | `SUPABASE_URL` / `VITE_SUPABASE_URL`                         | Supabase project URL         |
 | `SITE_URL` / `VITE_SITE_URL`                                 | Public origin (emails, canonical, sitemap) |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `STUDIO_NOTIFY_EMAIL`        | Transactional email (optional) |
+| `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`            | CAPTCHA on the inquiry form (optional) |
 | `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable (anon) key       |
 | `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID`           | Project ref, used by tooling |
 
@@ -96,6 +98,9 @@ RLS is enabled on every table. Roles live in `user_roles`, checked through
 8. **Newsletter** — subscriber list with CSV export.
 9. **Team** — add or remove studio admins, and change the password of the account you are
    signed in as (current password required; the change is made by Supabase Auth).
+10. **Activity** — an append-only log of what studio accounts changed (requests, gallery,
+    content, testimonials, newsletter, team roles), with the old and new values.
+    Anonymous and customer traffic is never logged.
 
 Roles live in `user_roles` (`admin`, `super_admin`, `customer`) and every studio policy
 checks `public.is_admin()`. See `docs/ARCHITECTURE.md` for the guard.
@@ -109,7 +114,8 @@ amend pushed commits (see `AGENTS.md` §0).
 ### Vercel
 
 Production lives at <https://kexart-art-commissions.vercel.app> (project
-`tlessnoobs-projects/kexart-art-commissions`).
+`tlessnoobs-projects/kexart-art-commissions`). The GitHub repo and the Vercel project keep
+that slug — only the package name and the site's brand were renamed to `isratart`.
 
 - `vite.config.ts` switches Nitro to the `vercel` preset when `VERCEL` is set, which is what
   makes the build emit `.vercel/output`. Vercel sets it for its own builds.
@@ -202,6 +208,15 @@ reports). Rejections surface as plain sentences — "All commission slots are fu
 now." — and both public forms also carry a hidden honeypot field that swallows bot
 submissions silently.
 
+The inquiry form can additionally require **Cloudflare Turnstile**. Create a widget in the
+Cloudflare dashboard (Turnstile → Add site) for the production hostname and the custom
+domain once it exists, then set `VITE_TURNSTILE_SITE_KEY` (public) and
+`TURNSTILE_SECRET_KEY` (server-only) in Vercel and redeploy. The widget appears above the
+submit button and the server function verifies the token before the insert; verification
+fails closed, so a missing or rejected token blocks the inquiry. With no secret the check
+is skipped and the database throttles above remain the only guard — the app works either
+way, and local development needs no keys.
+
 ### SEO
 
 `/sitemap.xml` and `/robots.txt` are generated from live content, every public page sets a
@@ -230,6 +245,15 @@ Analytics** is enabled for the project in the Vercel dashboard.
 `/admin/team` has a **Your password** card: current password, new password, confirm. It
 re-authenticates with Supabase before calling `updateUser`, so the current password is
 verified server-side rather than trusted from the form.
+
+### Activity log
+
+Every studio write is recorded in `admin_audit_log` by a database trigger, so the history is
+complete even if a change is made outside the CMS. The trigger skips anonymous and customer
+traffic, removes the commission tracking token, and truncates long paragraphs to keep the
+log readable. Read it at `/admin/activity` (newest first, expand a row for the exact
+before/after values). The table is append-only for clients: RLS grants admins `select`
+only, and only the security-definer trigger can insert.
 
 ## Docs
 

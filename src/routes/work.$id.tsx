@@ -39,7 +39,7 @@ export const Route = createFileRoute("/work/$id")({
       ...(loaderData.medium ? { artMedium: loaderData.medium } : {}),
       ...(loaderData.year ? { dateCreated: String(loaderData.year) } : {}),
       ...(loaderData.dimensions ? { size: loaderData.dimensions } : {}),
-      creator: { "@type": "Person", name: "Israt Rahman" },
+      creator: { "@type": "Person", name: "Israt Jahan" },
     };
     return {
       meta: [

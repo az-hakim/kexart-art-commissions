@@ -16,13 +16,15 @@ src/
     api/client-error.ts       browser error sink (POST, throttled in the database)
     auth.tsx                  studio sign-in
     _authenticated/           server-guarded admin shell (admin*)
-  components/                 ArtworkCard, SiteHeader/Footer, CommissionForm, Newsletter, ui/
+  components/                 ArtworkCard, SiteHeader/Footer, CommissionForm, Newsletter, Turnstile, ui/
   lib/
     auth/roles.ts             pure role helpers (unit tested)
     orders/                   pure state machine + pricing (unit tested)
     schemas/                  zod schemas shared by forms and server functions
     admin.functions.ts        server-verified admin session
+    audit.functions.ts        admin-only activity log reader
     commission.functions.ts   submit / track / message / email-update server functions
+    turnstile.ts              server-side CAPTCHA verification (optional)
     site.functions.ts         public data loader used by route loaders
     email.ts                  Resend REST client + plain HTML templates (no SDK)
     report-error.ts           client-side error reporter
@@ -80,7 +82,8 @@ the browser) and then calls `supabase.auth.updateUser({ password })`. Validation
 
 ```
 CommissionForm (client)
-  -> submitCommission server function (zod validated, honeypot checked)
+  -> submitCommission server function (zod validated, honeypot checked,
+     Turnstile token verified when TURNSTILE_SECRET_KEY is set)
   -> generates a 64-char access_token client-side-of-the-server
   -> supabase.from("commissions").insert(...)
        guard_commission_insert (before insert):
@@ -112,6 +115,28 @@ hand-crafted request cannot bypass them (see `docs/DATA_MODEL.md`).
 When either is missing `sendEmail()` logs a skip and returns `{ skipped: true }`, so every
 page keeps working before a domain is verified. Templates are inline-styled tables built
 by `emailShell()`; all user text is escaped by `escapeHtml()` first.
+
+### CAPTCHA
+
+`src/components/Turnstile.tsx` renders the Cloudflare widget only when
+`VITE_TURNSTILE_SITE_KEY` is present, loads the script once with explicit rendering, and
+reports its token to the form. `src/lib/turnstile.ts` verifies that token server-side
+against `TURNSTILE_SECRET_KEY`. With no secret the check is skipped entirely; with one it
+fails closed (provider error or rejected token blocks the inquiry). The per-IP throttles
+in Postgres stay in place as the backstop.
+
+### Admin activity log
+
+`admin_audit_log` is written by `public.log_admin_change()`, an `after insert or update or
+delete` trigger on `artworks`, `artwork_images`, `commissions`, `commission_messages`,
+`site_settings`, `testimonials`, `newsletter_subscribers` and `user_roles`. The trigger is
+security definer and only records rows when the caller is signed in as staff, so customer
+and anonymous writes never enter it. `updated_at`-only saves produce no row, the
+`access_token` is stripped, and long text is truncated to 300 characters.
+
+`/admin/activity` reads it through `listAdminActivity()` (`src/lib/audit.functions.ts`),
+which re-checks the role and returns `available: false` if the migration has not been
+applied to the database yet. Clients have no write grant: RLS allows admins `select` only.
 
 ### Error reporting and analytics
 

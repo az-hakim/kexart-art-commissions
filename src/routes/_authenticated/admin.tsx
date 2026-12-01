@@ -30,6 +30,7 @@ const tabs = [
   { to: "/admin/subscribers", label: "Newsletter" },
   { to: "/admin/site", label: "Site content" },
   { to: "/admin/team", label: "Team" },
+  { to: "/admin/activity", label: "Activity" },
 ] as const;
 
 function AdminLayout() {

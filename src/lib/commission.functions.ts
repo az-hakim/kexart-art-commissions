@@ -5,6 +5,7 @@ import { hasAdminAccess } from "@/lib/auth/roles";
 import { commissionInput, trackMessage, trackToken } from "@/lib/schemas/commission";
 import { rpc, serverPublicClient, siteUrl } from "@/lib/supabase-server";
 import { emailConfigured, emailShell, escapeHtml, sendEmail } from "@/lib/email";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export type TrackedMessage = { sender: "customer" | "artist"; body: string; created_at: string };
 export type TrackedCommission = {
@@ -43,6 +44,16 @@ export const submitCommission = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     // Honeypot hit: pretend it worked so the bot does not retry.
     if (data.website && data.website.trim() !== "") return { ok: true as const };
+
+    // CAPTCHA. Skipped when the site has no Turnstile secret configured; otherwise a
+    // missing, expired or rejected token stops the insert before it reaches the database.
+    const captcha = await verifyTurnstile(data.turnstileToken);
+    if (!captcha.ok) {
+      return {
+        ok: false as const,
+        message: "Please complete the quick human check and send it again.",
+      };
+    }
 
     // Two UUIDs stripped of dashes: a 64-character token nobody can guess. It is
     // generated here rather than read back, because anonymous visitors may insert into

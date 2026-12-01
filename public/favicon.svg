@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="IsratArt">
+  <rect width="512" height="512" rx="96" fill="#2A241F" />
+  <text
+    x="256"
+    y="348"
+    fill="#F7F1E4"
+    font-family="'Noto Serif', 'Fraunces', Georgia, 'Times New Roman', serif"
+    font-size="250"
+    font-weight="600"
+    letter-spacing="6"
+    text-anchor="middle"
+  >IA</text>
+  <rect x="186" y="392" width="140" height="8" fill="#B0563A" />
+</svg>

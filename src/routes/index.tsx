@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Abstract and contemporary works by Israt Rahman exploring identity, memory, and the spaces between. Based in Dhaka, exhibited worldwide. Commissions open.",
+          "Abstract and contemporary works by Israt Jahan exploring identity, memory, and the spaces between. Based in Dhaka, exhibited worldwide. Commissions open.",
       },
       { property: "og:title", content: "IsratArt — Contemporary Artist & Commissions" },
       {
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Person",
-          name: "Israt Rahman",
+          name: "Israt Jahan",
           jobTitle: "Contemporary artist",
           ...(siteOrigin() ? { url: siteOrigin() } : {}),
           address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },

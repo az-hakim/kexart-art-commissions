@@ -68,11 +68,13 @@ delivered through the site** — the thread is where those arrangements happen.
 Shipped: site-content editor, testimonials, newsletter list with CSV export, generated
 `sitemap.xml` / `robots.txt`, canonical links, OG tags, `Person` and `VisualArtwork`
 JSON-LD, friendly 404 and error boundaries, client error reporting to `error_logs`, Vercel
-Web Analytics, and the admin password-change form.
+Web Analytics, the admin password-change form, the admin activity log
+(`/admin/activity`, written by a database trigger), and optional Cloudflare Turnstile in
+front of the inquiry form.
 
-Still open: editable Terms/Privacy/FAQ pages, contact inbox, dashboard charts, audit log,
-reminders, the accessibility and performance pass (focus trap in the lightbox, alt text,
-image variants).
+Still open: editable Terms/Privacy/FAQ pages, contact inbox, dashboard charts, reminders,
+the accessibility and performance pass (focus trap in the lightbox, alt text, image
+variants), and an admin screen for `error_logs`.
 
 ## Phase 7 — Launch 🟡 In progress
 
