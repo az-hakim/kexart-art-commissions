@@ -24,6 +24,7 @@ import { Route as ImgSplatRouteImport } from './routes/img.$'
 import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as WorkIdRouteImport } from './routes/work.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAchievementsRouteImport } from './routes/_authenticated/admin.achievements'
 import { Route as AuthenticatedAdminActivityRouteImport } from './routes/_authenticated/admin.activity'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
 import { Route as AuthenticatedAdminSiteRouteImport } from './routes/_authenticated/admin.site'
@@ -105,6 +106,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAchievementsRoute =
+  AuthenticatedAdminAchievementsRouteImport.update({
+    id: '/achievements',
+    path: '/achievements',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminActivityRoute =
   AuthenticatedAdminActivityRouteImport.update({
     id: '/activity',
@@ -154,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/img/$': typeof ImgSplatRoute
   '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
+  '/admin/achievements': typeof AuthenticatedAdminAchievementsRoute
   '/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
@@ -175,6 +183,7 @@ export interface FileRoutesByTo {
   '/img/$': typeof ImgSplatRoute
   '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
+  '/admin/achievements': typeof AuthenticatedAdminAchievementsRoute
   '/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/site': typeof AuthenticatedAdminSiteRoute
@@ -199,6 +208,7 @@ export interface FileRoutesById {
   '/img/$': typeof ImgSplatRoute
   '/track/$token': typeof TrackTokenRoute
   '/work/$id': typeof WorkIdRoute
+  '/_authenticated/admin/achievements': typeof AuthenticatedAdminAchievementsRoute
   '/_authenticated/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/site': typeof AuthenticatedAdminSiteRoute
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/img/$'
     | '/track/$token'
     | '/work/$id'
+    | '/admin/achievements'
     | '/admin/activity'
     | '/admin/gallery'
     | '/admin/site'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/img/$'
     | '/track/$token'
     | '/work/$id'
+    | '/admin/achievements'
     | '/admin/activity'
     | '/admin/gallery'
     | '/admin/site'
@@ -267,6 +279,7 @@ export interface FileRouteTypes {
     | '/img/$'
     | '/track/$token'
     | '/work/$id'
+    | '/_authenticated/admin/achievements'
     | '/_authenticated/admin/activity'
     | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/site'
@@ -399,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/achievements': {
+      id: '/_authenticated/admin/achievements'
+      path: '/achievements'
+      fullPath: '/admin/achievements'
+      preLoaderRoute: typeof AuthenticatedAdminAchievementsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/activity': {
       id: '/_authenticated/admin/activity'
       path: '/activity'
@@ -445,6 +465,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAchievementsRoute: typeof AuthenticatedAdminAchievementsRoute
   AuthenticatedAdminActivityRoute: typeof AuthenticatedAdminActivityRoute
   AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
   AuthenticatedAdminSiteRoute: typeof AuthenticatedAdminSiteRoute
@@ -455,6 +476,7 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAchievementsRoute: AuthenticatedAdminAchievementsRoute,
   AuthenticatedAdminActivityRoute: AuthenticatedAdminActivityRoute,
   AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
   AuthenticatedAdminSiteRoute: AuthenticatedAdminSiteRoute,

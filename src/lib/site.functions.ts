@@ -10,6 +10,40 @@ export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"];
 export type Step = { title: string; text: string };
 export type Stat = { value: string; label: string };
 
+/**
+ * Generated Supabase types predate the `achievements` table (schema changes are never
+ * hand-edited into `src/integrations/supabase/types.ts`), so it is typed locally.
+ */
+export type Achievement = {
+  id: string;
+  title: string;
+  description: string;
+  year: string;
+  image_url: string;
+  sort_order: number;
+  visible: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+type AchievementQuery = {
+  select: (columns: string) => {
+    eq: (
+      column: string,
+      value: boolean,
+    ) => {
+      order: (
+        column: string,
+        options: { ascending: boolean },
+      ) => PromiseLike<{ data: Achievement[] | null; error: { message: string } | null }>;
+    };
+  };
+};
+
+export function achievementTable(client: unknown) {
+  return (client as { from: (table: string) => AchievementQuery }).from("achievements");
+}
+
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
@@ -28,7 +62,7 @@ function publicClient() {
 
 export const getSiteData = createServerFn({ method: "GET" }).handler(async () => {
   const sb = publicClient();
-  const [s, a, img, t] = await Promise.all([
+  const [s, a, img, t, ach] = await Promise.all([
     sb.from("site_settings").select("*").eq("id", 1).maybeSingle(),
     sb
       .from("artworks")
@@ -38,13 +72,15 @@ export const getSiteData = createServerFn({ method: "GET" }).handler(async () =>
       .order("created_at", { ascending: false }),
     sb.from("artwork_images").select("*").order("sort_order"),
     sb.from("testimonials").select("*").eq("visible", true).order("sort_order"),
+    achievementTable(sb).select("*").eq("visible", true).order("sort_order", { ascending: true }),
   ]);
-  for (const r of [s, a, img, t]) if (r.error) console.error(r.error);
+  for (const r of [s, a, img, t, ach]) if (r.error) console.error(r.error);
   return {
     settings: (s.data ?? null) as SiteSettings | null,
     artworks: (a.data ?? []) as Artwork[],
     images: (img.data ?? []) as ArtworkImage[],
     testimonials: (t.data ?? []) as Testimonial[],
+    achievements: (ach.data ?? []) as Achievement[],
   };
 });
 
