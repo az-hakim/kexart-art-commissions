@@ -99,7 +99,7 @@ export function Lightbox({
           role="dialog"
           aria-modal="true"
           aria-label={`${title} — artwork viewer`}
-          className="fixed inset-0 z-50 flex flex-col bg-[#121212]/97 text-white backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex flex-col bg-[#121212]/95 text-white backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
