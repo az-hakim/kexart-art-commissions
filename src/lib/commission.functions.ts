@@ -39,11 +39,15 @@ function friendly(message: string) {
   return "Something went wrong sending your inquiry. Please try again.";
 }
 
+export type SubmitResult =
+  /** `emailed` is false while the studio has no email provider connected. */
+  { ok: true; link: string | null; emailed: boolean } | { ok: false; message: string };
+
 export const submitCommission = createServerFn({ method: "POST" })
   .validator((input: unknown) => commissionInput.parse(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<SubmitResult> => {
     // Honeypot hit: pretend it worked so the bot does not retry.
-    if (data.website && data.website.trim() !== "") return { ok: true as const };
+    if (data.website && data.website.trim() !== "") return { ok: true, link: null, emailed: false };
 
     // CAPTCHA. Skipped when the site has no Turnstile secret configured; otherwise a
     // missing, expired or rejected token stops the insert before it reaches the database.
@@ -79,6 +83,7 @@ export const submitCommission = createServerFn({ method: "POST" })
     const link = origin ? `${origin}/track/${token}` : null;
     const studio = process.env["STUDIO_NOTIFY_EMAIL"] ?? process.env["CONTACT_EMAIL"] ?? "";
 
+    let emailed = false;
     if (emailConfigured()) {
       const results = await Promise.allSettled([
         sendEmail({
@@ -111,9 +116,13 @@ export const submitCommission = createServerFn({ method: "POST" })
       for (const r of results) {
         if (r.status === "rejected") console.error("[commission] email failed", r.reason);
       }
+      const first = results[0];
+      emailed = first?.status === "fulfilled" && first.value.ok === true;
     }
 
-    return { ok: true as const };
+    // The form gets a relative path so it opens on whatever host the reader is
+    // on, and is not stuck when no email provider is connected yet.
+    return { ok: true, link: `/track/${token}`, emailed };
   });
 
 export const getTrackedCommission = createServerFn({ method: "GET" })

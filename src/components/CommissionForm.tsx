@@ -22,7 +22,9 @@ export function CommissionForm({
 }: { artworkId?: string; defaultType?: string; placeholder?: string } = {}) {
   const { data } = useSuspenseQuery(siteQuery);
   const st = data.settings ?? defaultSettings;
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<{ link: string | null; emailed: boolean } | null>(
+    null,
+  );
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState("");
@@ -48,7 +50,7 @@ export function CommissionForm({
         setError(result.message);
         return;
       }
-      setSubmitted(true);
+      setSubmitted({ link: result.link, emailed: result.emailed });
     } catch {
       setError("Something went wrong sending your inquiry. Please try again.");
     } finally {
@@ -79,11 +81,21 @@ export function CommissionForm({
         <p className="font-display text-2xl font-medium">Thank you!</p>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Your inquiry has been received. I'll get back to you within 48 hours to discuss your piece
-          — a copy is in your inbox with a link to follow it.
+          {submitted.emailed
+            ? " — a copy is in your inbox with a link to follow it."
+            : ". Keep the link below to follow your commission."}
         </p>
+        {submitted.link && (
+          <a
+            href={submitted.link}
+            className="mt-6 inline-block rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary"
+          >
+            Follow your commission
+          </a>
+        )}
         <button
-          onClick={() => setSubmitted(false)}
-          className="mt-6 text-xs uppercase tracking-wider text-accent underline underline-offset-4 hover:text-foreground"
+          onClick={() => setSubmitted(null)}
+          className="mt-6 block w-full text-xs uppercase tracking-wider text-accent underline underline-offset-4 hover:text-foreground"
         >
           Send another inquiry
         </button>
