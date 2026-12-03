@@ -6,6 +6,7 @@ import { imageSrc } from "@/lib/images";
 import { ArtworkCard } from "@/components/ArtworkCard";
 import { CommissionDetails } from "@/components/CommissionDetails";
 import { CommissionForm } from "@/components/CommissionForm";
+import { Reveal } from "@/components/Reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -109,7 +110,7 @@ function Index() {
 
       {/* SELECTED WORKS */}
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:px-8 md:py-16">
-        <div className="mb-8 flex items-end justify-between gap-4 md:mb-10">
+        <Reveal className="mb-8 flex items-end justify-between gap-4 md:mb-10">
           <h2 className="font-display text-3xl font-medium sm:text-4xl">Selected Works</h2>
           <Link
             to="/gallery"
@@ -117,7 +118,7 @@ function Index() {
           >
             View all
           </Link>
-        </div>
+        </Reveal>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           {works.map((w, i) => (
             <ArtworkCard
@@ -157,14 +158,18 @@ function Index() {
         <section className="mx-auto max-w-7xl px-5 pt-14 sm:px-6 md:px-8 md:pt-20">
           <p className="eyebrow mb-6 md:mb-8">Kind words</p>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10">
-            {data.testimonials.map((t) => (
-              <blockquote key={t.id} className="border-l-2 border-accent pl-5 md:pl-6">
-                <p className="font-display text-xl italic leading-snug sm:text-2xl">"{t.quote}"</p>
-                <footer className="mt-3 text-sm text-muted-foreground">
-                  — {t.author}
-                  {t.role ? `, ${t.role}` : ""}
-                </footer>
-              </blockquote>
+            {data.testimonials.map((t, i) => (
+              <Reveal key={t.id} delay={i * 0.08}>
+                <blockquote className="border-l-2 border-accent pl-5 md:pl-6">
+                  <p className="font-display text-xl italic leading-snug sm:text-2xl">
+                    "{t.quote}"
+                  </p>
+                  <footer className="mt-3 text-sm text-muted-foreground">
+                    — {t.author}
+                    {t.role ? `, ${t.role}` : ""}
+                  </footer>
+                </blockquote>
+              </Reveal>
             ))}
           </div>
         </section>

@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Expand } from "lucide-react";
 import { siteQuery } from "@/lib/site.functions";
 import { imageSrc, imageSrcSet } from "@/lib/images";
 import { CommissionForm } from "@/components/CommissionForm";
+import { Lightbox } from "@/components/Lightbox";
 
 export const Route = createFileRoute("/work/$id")({
   loader: async ({ context, params }) => {
@@ -82,6 +84,7 @@ function WorkPage() {
     ...data.images.filter((i) => i.artwork_id === id).map((i) => i.image_url),
   ];
   const [active, setActive] = useState(0);
+  const [viewer, setViewer] = useState(false);
   const activeUrl = photos[active] ?? work.image_url;
   // Only the cover has a stored size; extra gallery photos fall back to a square box.
   const activeWidth = active === 0 ? work.image_width : 0;
@@ -104,16 +107,29 @@ function WorkPage() {
       </Link>
       <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">
-          <img
-            src={imageSrc(activeUrl)}
-            srcSet={imageSrcSet(activeUrl, activeWidth)}
-            sizes="(min-width: 768px) 58vw, 92vw"
-            alt={work.title}
-            width={activeWidth || 1024}
-            height={activeHeight || 1024}
-            decoding="async"
-            className="h-auto w-full rounded-lg bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5"
-          />
+          <button
+            type="button"
+            onClick={() => setViewer(true)}
+            aria-label={`View ${work.title} full screen`}
+            className="group relative block w-full cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <img
+              src={imageSrc(activeUrl)}
+              srcSet={imageSrcSet(activeUrl, activeWidth)}
+              sizes="(min-width: 768px) 58vw, 92vw"
+              alt={work.title}
+              width={activeWidth || 1024}
+              height={activeHeight || 1024}
+              decoding="async"
+              className="h-auto w-full rounded-lg bg-secondary object-contain outline-1 -outline-offset-1 outline-black/5"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              <Expand className="h-4 w-4" />
+            </span>
+          </button>
           {photos.length > 1 && (
             <div className="mt-4 flex flex-wrap gap-3">
               {photos.map((p, i) => (
@@ -175,6 +191,23 @@ function WorkPage() {
           </div>
         </div>
       </div>
+      <Lightbox
+        open={viewer}
+        photos={photos.map((url, i) => ({
+          url,
+          width: i === 0 ? work.image_width : null,
+        }))}
+        index={active}
+        title={work.title}
+        details={[
+          ["Medium", work.medium],
+          ["Dimensions", work.dimensions],
+          ["Year", work.year],
+          ["Category", work.category],
+        ]}
+        onClose={() => setViewer(false)}
+        onIndex={setActive}
+      />
     </section>
   );
 }

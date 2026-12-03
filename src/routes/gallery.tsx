@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import { siteQuery } from "@/lib/site.functions";
 import { ArtworkCard } from "@/components/ArtworkCard";
+import { Reveal } from "@/components/Reveal";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -37,12 +39,12 @@ function GalleryPage() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 md:px-8 md:py-16">
       <div className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
-        <div>
+        <Reveal>
           <p className="eyebrow mb-3">Collection</p>
           <h1 className="font-display text-3xl font-medium sm:text-4xl md:text-5xl">
             Selected Works
           </h1>
-        </div>
+        </Reveal>
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
           {categories.map((c) => (
             <button
@@ -60,20 +62,32 @@ function GalleryPage() {
         </div>
       </div>
       {visible.length === 0 ? (
-        <p className="py-20 text-center text-sm text-muted-foreground">
+        <motion.p
+          key={`empty-${active}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="py-20 text-center text-sm text-muted-foreground"
+        >
           No {active.toLowerCase()} pieces in the current selection — check back soon.
-        </p>
+        </motion.p>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((w, i) => (
-            <ArtworkCard
-              key={w.id}
-              work={w}
-              detail
-              className={i % 3 === 0 ? "fade-up-1" : i % 3 === 1 ? "fade-up-2" : "fade-up-3"}
-            />
-          ))}
-        </div>
+        <motion.div layout className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((w) => (
+              <motion.div
+                key={w.id}
+                layout
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+              >
+                <ArtworkCard work={w} detail />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       )}
     </section>
   );
