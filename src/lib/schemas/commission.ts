@@ -22,3 +22,12 @@ export const trackToken = z.object({
 export const trackMessage = trackToken.extend({
   body: z.string().trim().min(1, "Please write a message").max(4000),
 });
+
+/** Deposit sent by the customer from their tracking page. */
+export const depositInput = trackToken.extend({
+  method: z.enum(["bkash", "nagad"], { message: "Please choose bKash or Nagad" }),
+  reference: z.string().trim().min(4, "Please add the transaction ID").max(60),
+  proof: z.string().trim().max(500).default(""),
+});
+
+export type DepositInput = z.infer<typeof depositInput>;

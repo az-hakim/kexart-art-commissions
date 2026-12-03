@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hasAdminAccess } from "@/lib/auth/roles";
-import { commissionInput, trackMessage, trackToken } from "@/lib/schemas/commission";
+import { commissionInput, depositInput, trackMessage, trackToken } from "@/lib/schemas/commission";
 import { rpc, serverPublicClient, siteUrl } from "@/lib/supabase-server";
 import { emailConfigured, emailShell, escapeHtml, sendEmail } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -15,6 +15,12 @@ export type TrackedCommission = {
   message: string;
   quoted_total: string;
   deposit_amount: string;
+  deposit_method: string;
+  deposit_reference: string;
+  deposit_proof: string;
+  deposit_submitted_at: string | null;
+  deposit_confirmed_at: string | null;
+  deposit_rejected_at: string | null;
   eta: string;
   public_note: string;
   created_at: string;
@@ -22,10 +28,13 @@ export type TrackedCommission = {
   messages: TrackedMessage[];
 };
 
+export const DEPOSIT_METHODS: Record<string, string> = { bkash: "bKash", nagad: "Nagad" };
+
 export const STATUS_LABELS: Record<string, string> = {
   new: "Being reviewed",
   in_discussion: "In discussion",
   accepted: "Accepted — waiting for deposit",
+  deposit_review: "Deposit being confirmed",
   in_progress: "In progress",
   completed: "Completed",
   declined: "Declined",
@@ -139,6 +148,72 @@ export const getTrackedCommission = createServerFn({ method: "GET" })
     return result;
   });
 
+export type DepositResult = { ok: true; emailed: boolean } | { ok: false; message: string };
+
+/**
+ * Saves the customer's bKash/Nagad transaction reference from the tracking page,
+ * moves the commission to "deposit being confirmed" and sends both sides a
+ * receipt. The studio still has to confirm it in /admin before work starts.
+ */
+export const submitDeposit = createServerFn({ method: "POST" })
+  .validator((input: unknown) => depositInput.parse(input))
+  .handler(async ({ data }): Promise<DepositResult> => {
+    const sb = serverPublicClient();
+    const { data: saved, error } = await rpc<{ status: string; name: string; email: string }>(
+      sb,
+      "submit_commission_deposit",
+      {
+        _token: data.token,
+        _method: data.method,
+        _reference: data.reference,
+        _proof: data.proof,
+      },
+    );
+    if (error || !saved) return { ok: false as const, message: friendly(error?.message ?? "") };
+
+    if (!emailConfigured()) return { ok: true as const, emailed: false };
+
+    const origin = siteUrl();
+    const link = origin ? `${origin}/track/${data.token}` : null;
+    const studio = process.env["STUDIO_NOTIFY_EMAIL"] ?? process.env["CONTACT_EMAIL"] ?? "";
+    const agency = DEPOSIT_METHODS[data.method] ?? data.method;
+    const results = await Promise.allSettled([
+      sendEmail({
+        to: saved.email,
+        subject: "Deposit received — IsratArt",
+        replyTo: studio || undefined,
+        html: emailShell({
+          heading: "Deposit received — thank you",
+          body: `<p>Hello ${escapeHtml(saved.name.split(" ")[0] ?? "there")},</p>
+            <p>Your deposit reference arrived and is being checked. Once it is confirmed I'll start work and the status on your page will change.</p>
+            <p><strong>${escapeHtml(agency)}</strong> · <strong>${escapeHtml(data.reference)}</strong></p>
+            ${link ? `<p style="margin:24px 0"><a href="${link}" style="background:#231f1c;color:#fffdf9;text-decoration:none;padding:12px 22px;border-radius:999px;display:inline-block">Open your commission</a></p>` : ""}`,
+        }),
+      }),
+      studio
+        ? sendEmail({
+            to: studio,
+            subject: `Deposit submitted — ${saved.name} (${agency})`,
+            replyTo: saved.email,
+            html: emailShell({
+              heading: "Deposit submitted — confirm it in /admin",
+              body: `<p><strong>${escapeHtml(saved.name)}</strong> &lt;${escapeHtml(saved.email)}&gt;</p>
+                <p><strong>${escapeHtml(agency)}</strong> · <strong>${escapeHtml(data.reference)}</strong></p>
+                ${data.proof ? `<p style="color:#8a7d6d;white-space:pre-line">${escapeHtml(data.proof)}</p>` : ""}
+                ${link ? `<p><a href="${link}">Open the tracking page</a></p>` : ""}`,
+            }),
+          })
+        : Promise.resolve({ ok: false, skipped: true }),
+    ]);
+    for (const r of results) {
+      if (r.status === "rejected") console.error("[deposit] email failed", r.reason);
+    }
+    return {
+      ok: true as const,
+      emailed: results[0]?.status === "fulfilled" && results[0].value.ok,
+    };
+  });
+
 export const postTrackMessage = createServerFn({ method: "POST" })
   .validator((input: unknown) => trackMessage.parse(input))
   .handler(async ({ data }) => {
@@ -184,6 +259,8 @@ export const emailCommissionUpdate = createServerFn({ method: "POST" })
       status: string;
       quoted_total: string;
       deposit_amount: string;
+      deposit_method: string;
+      deposit_reference: string;
       eta: string;
       public_note: string;
       access_token: string;
@@ -198,6 +275,7 @@ export const emailCommissionUpdate = createServerFn({ method: "POST" })
         body: `<p>Hello ${escapeHtml(c.name.split(" ")[0] ?? "there")},</p>
           ${c.public_note ? `<p style="white-space:pre-line">${escapeHtml(c.public_note)}</p>` : ""}
           ${c.quoted_total ? `<p><strong>Quote:</strong> ${escapeHtml(c.quoted_total)}${c.deposit_amount ? ` · <strong>Deposit:</strong> ${escapeHtml(c.deposit_amount)}` : ""}</p>` : ""}
+          ${c.deposit_reference ? `<p><strong>${DEPOSIT_METHODS[c.deposit_method] ?? escapeHtml(c.deposit_method)}:</strong> ${escapeHtml(c.deposit_reference)}</p>` : ""}
           ${c.eta ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(c.eta)}</p>` : ""}
           ${link ? `<p style="margin:24px 0"><a href="${link}" style="background:#231f1c;color:#fffdf9;text-decoration:none;padding:12px 22px;border-radius:999px;display:inline-block">Open your commission</a></p>` : ""}`,
       }),

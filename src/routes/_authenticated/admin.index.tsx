@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { emailCommissionUpdate, STATUS_LABELS } from "@/lib/commission.functions";
+import { DEPOSIT_METHODS, emailCommissionUpdate, STATUS_LABELS } from "@/lib/commission.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,9 +16,19 @@ import {
 } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
 
-type Commission = Database["public"]["Tables"]["commissions"]["Row"] & {
-  artworks?: { title: string } | null;
+/** Deposit columns are newer than the generated types; kept here until they are regenerated. */
+type DepositFields = {
+  deposit_method: string;
+  deposit_reference: string;
+  deposit_proof: string;
+  deposit_submitted_at: string | null;
+  deposit_confirmed_at: string | null;
+  deposit_rejected_at: string | null;
 };
+type Commission = Database["public"]["Tables"]["commissions"]["Row"] &
+  DepositFields & {
+    artworks?: { title: string } | null;
+  };
 type Message = Database["public"]["Tables"]["commission_messages"]["Row"];
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -38,7 +48,7 @@ function CommissionsAdmin() {
         .select("*, artworks(title)")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return data as unknown as Commission[];
     },
   });
   const visible = filter === "all" ? data : data.filter((c) => c.status === filter);
@@ -93,6 +103,7 @@ function CommissionRow({ c }: { c: Commission }) {
     public_note: c.public_note,
   });
   const [open, setOpen] = useState(false);
+  const [depositBusy, setDepositBusy] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-commissions"] });
 
   const trackingUrl =
@@ -100,13 +111,39 @@ function CommissionRow({ c }: { c: Commission }) {
 
   async function update(patch: Partial<Commission>) {
     const { artworks: _a, ...clean } = patch;
-    const { error } = await supabase.from("commissions").update(clean).eq("id", c.id);
+    const { error } = await supabase
+      .from("commissions")
+      .update(clean as Database["public"]["Tables"]["commissions"]["Update"])
+      .eq("id", c.id);
     if (error) {
       toast.error(error.message);
-      return;
+      return false;
     }
     toast.success("Saved");
     refresh();
+    return true;
+  }
+
+  async function confirmDeposit() {
+    setDepositBusy(true);
+    const ok = await update({
+      status: "in_progress",
+      deposit_confirmed_at: new Date().toISOString(),
+    });
+    setDepositBusy(false);
+    if (ok) await emailCustomer();
+  }
+
+  async function rejectDeposit() {
+    if (!confirm("Mark this deposit as not received? The customer can send a new reference."))
+      return;
+    setDepositBusy(true);
+    await update({
+      status: "accepted",
+      deposit_confirmed_at: null,
+      deposit_rejected_at: new Date().toISOString(),
+    });
+    setDepositBusy(false);
   }
 
   async function saveQuote() {
@@ -237,6 +274,61 @@ function CommissionRow({ c }: { c: Commission }) {
               Email update
             </Button>
           </div>
+
+          {(c.deposit_reference || c.status === "accepted" || c.status === "deposit_review") && (
+            <div className="rounded-md border border-border p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">Deposit</p>
+                {c.deposit_confirmed_at ? (
+                  <span className="text-xs">
+                    Confirmed {new Date(c.deposit_confirmed_at).toLocaleDateString()}
+                  </span>
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    {c.deposit_reference
+                      ? "Waiting for your confirmation"
+                      : "Waiting for the customer"}
+                  </span>
+                )}
+              </div>
+              {c.deposit_reference ? (
+                <>
+                  <p className="mt-2 text-sm">
+                    <span className="font-medium">
+                      {DEPOSIT_METHODS[c.deposit_method] ?? c.deposit_method}
+                    </span>{" "}
+                    · {c.deposit_reference}
+                    {c.deposit_submitted_at &&
+                      ` · ${new Date(c.deposit_submitted_at).toLocaleString()}`}
+                  </p>
+                  {c.deposit_proof && (
+                    <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
+                      {c.deposit_proof}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">No transaction ID yet.</p>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={confirmDeposit}
+                  disabled={depositBusy || !c.deposit_reference || Boolean(c.deposit_confirmed_at)}
+                >
+                  Confirm deposit
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={rejectDeposit}
+                  disabled={depositBusy || !c.deposit_reference || Boolean(c.deposit_confirmed_at)}
+                >
+                  Not received
+                </Button>
+              </div>
+            </div>
+          )}
 
           <MessageThread commissionId={c.id} />
 

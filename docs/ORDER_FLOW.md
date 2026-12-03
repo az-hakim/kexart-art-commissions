@@ -6,12 +6,16 @@ Two things exist, and they are deliberately not the same size:
    `src/lib/orders/pricing.ts`, covered by Vitest. Nothing enforces it in the database
    yet, so it is a design reference, not live behaviour.
 2. **A lean live flow** on the `commissions` table: submit → review → status/quote →
-   two-way messages, with the customer following it at `/track/<access_token>`. There is
-   no deposit, payment proof, file upload or state transition guard in the database.
+   two-way messages and a deposit step, with the customer following it at
+   `/track/<access_token>`. Once the quote is accepted the customer adds their
+   bKash/Nagad transaction ID and an optional proof note (`submit_commission_deposit`),
+   which sets `deposit_review`; the studio confirms or rejects it in `/admin`. There is
+   still no payment gateway, no uploaded proof file and no enforced state-transition guard
+   in the database.
 
 When Phases 4–5 land, the tables and triggers move to the ladder below; until then treat
 status as a label the studio sets, restricted to `new`, `in_discussion`, `accepted`,
-`in_progress`, `completed`, `declined`.
+`deposit_review`, `in_progress`, `completed`, `declined`.
 
 ## Ladder
 

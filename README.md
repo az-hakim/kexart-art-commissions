@@ -30,14 +30,14 @@ bun run dev             # starts the Vite dev server
 
 Only **public** values belong in `.env`:
 
-| Variable                                                     | Purpose                      |
-| ------------------------------------------------------------ | ---------------------------- |
-| `SUPABASE_URL` / `VITE_SUPABASE_URL`                         | Supabase project URL         |
+| Variable                                                     | Purpose                                    |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| `SUPABASE_URL` / `VITE_SUPABASE_URL`                         | Supabase project URL                       |
 | `SITE_URL` / `VITE_SITE_URL`                                 | Public origin (emails, canonical, sitemap) |
-| `RESEND_API_KEY`, `EMAIL_FROM`, `STUDIO_NOTIFY_EMAIL`        | Transactional email (optional) |
-| `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`            | CAPTCHA on the inquiry form (optional) |
-| `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable (anon) key       |
-| `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID`           | Project ref, used by tooling |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `STUDIO_NOTIFY_EMAIL`        | Transactional email (optional)             |
+| `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`            | CAPTCHA on the inquiry form (optional)     |
+| `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable (anon) key                     |
+| `SUPABASE_PROJECT_ID` / `VITE_SUPABASE_PROJECT_ID`           | Project ref, used by tooling               |
 
 `SUPABASE_SERVICE_ROLE_KEY` is **server-only**. Set it in the hosting environment,
 never in git and never with a `VITE_` prefix — anything `VITE_`-prefixed is shipped to
@@ -68,18 +68,18 @@ RLS is enabled on every table. Roles live in `user_roles`, checked through
 
 ## Routes
 
-| Route         | Purpose                                                                    |
-| ------------- | -------------------------------------------------------------------------- |
-| `/`           | Hero, selected works, process, testimonials, inquiry form                  |
-| `/gallery`    | All published works, filter by category                                    |
-| `/work/$id`   | Artwork detail, extra photos, inquiry pre-filled for that piece            |
-| `/about`      | Artist story, portrait, quote                                              |
-| `/process`    | How a commission works                                                     |
-| `/commission` | Offer details + inquiry form                                               |
-| `/track/$token` | Customer commission tracking, quote and messages (no account, `noindex`)  |
-| `/auth`       | Admin sign-in                                                              |
-| `/admin`      | Admin shell (requests, gallery, testimonials, newsletter, site copy, team) |
-| `/sitemap.xml`, `/robots.txt` | Generated from published content                             |
+| Route                         | Purpose                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `/`                           | Hero, selected works, process, testimonials, inquiry form                  |
+| `/gallery`                    | All published works, filter by category                                    |
+| `/work/$id`                   | Artwork detail, extra photos, inquiry pre-filled for that piece            |
+| `/about`                      | Artist story, portrait, quote                                              |
+| `/process`                    | How a commission works                                                     |
+| `/commission`                 | Offer details + inquiry form                                               |
+| `/track/$token`               | Customer commission tracking, quote and messages (no account, `noindex`)   |
+| `/auth`                       | Admin sign-in                                                              |
+| `/admin`                      | Admin shell (requests, gallery, testimonials, newsletter, site copy, team) |
+| `/sitemap.xml`, `/robots.txt` | Generated from published content                                           |
 
 ## How the CMS works
 
@@ -91,6 +91,8 @@ RLS is enabled on every table. Roles live in `user_roles`, checked through
 3. Non-admins are refused: `/admin` redirects to `/auth?denied=no-access`.
 4. **Requests** — incoming inquiries with status, quote/deposit/ETA, public note, private
    notes, a two-way message thread, a copyable tracking link and an **Email update** action.
+   The customer adds their bKash/Nagad transaction ID (and an optional proof note) from
+   their tracking page; **Confirm deposit** in `/admin` marks the money as received.
 5. **Gallery** — add/edit artworks, drag cards to reorder, extra photos per piece.
    Uploaded images go to the public `artworks` bucket and are served through `/img/*`.
 6. **Site content** — every headline, bio paragraph, stat, process step and social link.
@@ -171,11 +173,11 @@ Connecting Resend:
    `re_…`; it is shown once.
 3. Set three variables in Vercel → Settings → Environment Variables (Production):
 
-   | Name                  | Value                                   |
-   | --------------------- | --------------------------------------- |
-   | `RESEND_API_KEY`      | `re_…` (mark it sensitive)              |
-   | `EMAIL_FROM`          | `IsratArt <hello@yourdomain.com>`       |
-   | `STUDIO_NOTIFY_EMAIL` | where new inquiries should land         |
+   | Name                  | Value                             |
+   | --------------------- | --------------------------------- |
+   | `RESEND_API_KEY`      | `re_…` (mark it sensitive)        |
+   | `EMAIL_FROM`          | `IsratArt <hello@yourdomain.com>` |
+   | `STUDIO_NOTIFY_EMAIL` | where new inquiries should land   |
 
 4. Redeploy (`vercel --prod --yes`) so the runtime picks them up, then submit a real
    inquiry on `/commission` and confirm both the customer and studio emails arrive.
@@ -187,8 +189,8 @@ Resend only delivers that sender to the address that owns the Resend account.
 
 `/commission` (and the forms on the home and artwork pages) create a `commissions` row
 with a random `access_token`. The customer's confirmation email links to `/track/<token>`,
-which shows status, quote, deposit, delivery estimate and a two-way message thread — no
-account needed. In `/admin` the studio sets status, quote fields and replies; **Email
+which shows status, quote, deposit, delivery estimate, a two-way message thread and, once
+the quote is accepted, the deposit form — no account needed. In `/admin` the studio sets status, quote fields and replies; **Email
 update** notifies the customer.
 
 Commission slots are controlled in `/admin/site`: **Accepting new commissions**, a

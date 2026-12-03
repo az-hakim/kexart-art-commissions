@@ -1,9 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { getTrackedCommission, postTrackMessage, STATUS_LABELS } from "@/lib/commission.functions";
+import {
+  DEPOSIT_METHODS,
+  getTrackedCommission,
+  postTrackMessage,
+  STATUS_LABELS,
+  submitDeposit,
+  type TrackedCommission,
+} from "@/lib/commission.functions";
 
-const steps = ["new", "in_discussion", "accepted", "in_progress", "completed"];
+const steps = ["new", "in_discussion", "accepted", "deposit_review", "in_progress", "completed"];
 
 export const Route = createFileRoute("/track/$token")({
   head: () => ({
@@ -121,6 +128,8 @@ function TrackPage() {
         </div>
       )}
 
+      {!declined && <DepositStep token={token} data={data} />}
+
       {data.public_note && !declined && (
         <div className="mt-6 whitespace-pre-line rounded-lg border border-border bg-secondary/40 p-5 text-sm leading-relaxed">
           {data.public_note}
@@ -178,5 +187,144 @@ function TrackPage() {
         This page is private to your link — please don't share it.
       </p>
     </section>
+  );
+}
+
+/** Deposit sits between "accepted" and "in progress"; the studio still confirms it. */
+function DepositStep({ token, data }: { token: string; data: TrackedCommission }) {
+  const qc = useQueryClient();
+  const [method, setMethod] = useState<"bkash" | "nagad">("bkash");
+  const [reference, setReference] = useState("");
+  const [proof, setProof] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const confirmed = Boolean(data.deposit_confirmed_at);
+  const rejected =
+    Boolean(data.deposit_rejected_at) &&
+    (!data.deposit_submitted_at ||
+      new Date(data.deposit_rejected_at!) >= new Date(data.deposit_submitted_at));
+  const waiting = Boolean(data.deposit_submitted_at) && !rejected;
+
+  if (confirmed) {
+    return (
+      <div className="mt-6 rounded-lg border border-border bg-card p-5 text-sm">
+        <p className="eyebrow mb-2">Deposit confirmed</p>
+        <p>
+          Thank you — the {DEPOSIT_METHODS[data.deposit_method] ?? data.deposit_method} payment
+          {data.deposit_reference ? ` (${data.deposit_reference})` : ""} is confirmed, so work has
+          started.
+        </p>
+      </div>
+    );
+  }
+
+  if (waiting) {
+    return (
+      <div className="mt-6 rounded-lg border border-border bg-card p-5 text-sm">
+        <p className="eyebrow mb-2">Deposit sent — being checked</p>
+        <p>
+          {DEPOSIT_METHODS[data.deposit_method] ?? data.deposit_method} ·{" "}
+          <span className="font-medium">{data.deposit_reference}</span>
+        </p>
+        {data.deposit_proof && (
+          <p className="mt-2 whitespace-pre-line text-muted-foreground">{data.deposit_proof}</p>
+        )}
+        <p className="mt-2 text-muted-foreground">
+          I'll confirm it shortly and the status above will change.
+        </p>
+      </div>
+    );
+  }
+
+  // The form only makes sense once a quote has been accepted.
+  if (data.status !== "accepted") return null;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!reference.trim()) return;
+    setSending(true);
+    setError(null);
+    const result = await submitDeposit({ data: { token, method, reference, proof } });
+    setSending(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setReference("");
+    setProof("");
+    qc.invalidateQueries({ queryKey: ["track", token] });
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg border border-border bg-card p-5">
+      <div>
+        <p className="eyebrow mb-2">Send your deposit</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Send {data.deposit_amount ? `the ${data.deposit_amount} deposit` : "the deposit"} by bKash
+          or Nagad, then add the transaction ID from the confirmation message.
+        </p>
+      </div>
+
+      {rejected && (
+        <p className="rounded-md border border-border bg-secondary/50 p-3 text-sm">
+          The last reference wasn't matched to a payment. Please check the transaction ID and send
+          it again.
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        {(["bkash", "nagad"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMethod(m)}
+            aria-pressed={method === m}
+            className={
+              method === m
+                ? "rounded-full bg-accent px-5 py-2 text-sm font-medium text-accent-foreground"
+                : "rounded-full border border-border px-5 py-2 text-sm transition-colors hover:border-accent"
+            }
+          >
+            {DEPOSIT_METHODS[m]}
+          </button>
+        ))}
+      </div>
+
+      <label className="block space-y-1 text-xs uppercase tracking-wider text-muted-foreground">
+        Transaction ID
+        <input
+          value={reference}
+          onChange={(e) => setReference(e.target.value)}
+          maxLength={60}
+          required
+          placeholder="e.g. 8N7A2K9Q1M"
+          className="w-full rounded-md border border-input bg-transparent p-3 text-sm normal-case tracking-normal text-foreground focus:border-accent focus:outline-none"
+        />
+      </label>
+
+      <label className="block space-y-1 text-xs uppercase tracking-wider text-muted-foreground">
+        Proof{" "}
+        <span className="normal-case tracking-normal">(optional — a screenshot link or note)</span>
+        <textarea
+          rows={2}
+          value={proof}
+          onChange={(e) => setProof(e.target.value)}
+          maxLength={500}
+          placeholder="A link to your screenshot, or the payer number you sent from"
+          className="w-full rounded-md border border-input bg-transparent p-3 text-sm normal-case tracking-normal text-foreground focus:border-accent focus:outline-none"
+        />
+      </label>
+
+      <div className="flex items-center justify-between gap-4">
+        {error ? <p className="text-sm text-destructive">{error}</p> : <span />}
+        <button
+          disabled={sending || reference.trim().length < 4}
+          className="rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-primary disabled:opacity-60"
+        >
+          {sending ? "Sending…" : "Send deposit details"}
+        </button>
+      </div>
+    </form>
   );
 }
