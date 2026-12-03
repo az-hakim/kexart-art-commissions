@@ -10,6 +10,9 @@
 /** Copies written next to the largest one; only kept when genuinely smaller. */
 export const SMALL_VARIANT_WIDTHS = [480, 960] as const;
 
+/** Every width an older upload may have used, so deletion can clean them up. */
+export const CLEANUP_WIDTHS = [480, 960, 1600] as const;
+
 /** The largest copy never exceeds this, so 400 KB camera photos stay light. */
 export const MAX_LARGEST_WIDTH = 1600;
 
@@ -29,6 +32,18 @@ export function variantWidths(nativeWidth: number): number[] {
       ? Math.min(nativeWidth, 960)
       : Math.min(nativeWidth, MAX_LARGEST_WIDTH);
   return [...SMALL_VARIANT_WIDTHS.filter((w) => w < largest), largest];
+}
+
+/**
+ * Storage paths to delete for a stored image: its own copy (whatever width the
+ * largest one ended up at) plus the standard small copies written beside it.
+ */
+export function storedVariantPaths(url: string): string[] {
+  const match = /^(.*)-(\d+)\.(?:jpe?g|png|webp)$/i.exec(url);
+  if (!match) return [url];
+  const [, base, ownWidth] = match;
+  const widths = new Set<number>([...CLEANUP_WIDTHS, Number(ownWidth)]);
+  return [...widths].map((width) => `${base}-${width}.webp`);
 }
 
 export type RenderedVariant = { width: number; height: number; blob: Blob };

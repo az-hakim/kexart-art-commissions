@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { variantWidths } from "./image-variants";
+import { storedVariantPaths, variantWidths } from "./image-variants";
 
 describe("variantWidths", () => {
   it("caps a large camera photo at 1600 and offers both small copies", () => {
@@ -22,5 +22,21 @@ describe("variantWidths", () => {
     expect(variantWidths(0)).toEqual([]);
     expect(variantWidths(-20)).toEqual([]);
     expect(variantWidths(Number.NaN)).toEqual([]);
+  });
+});
+
+describe("storedVariantPaths", () => {
+  it("includes the copy the largest width actually ended up at", () => {
+    expect(storedVariantPaths("gallery/lean-sky-1200.webp")).toEqual([
+      "gallery/lean-sky-480.webp",
+      "gallery/lean-sky-960.webp",
+      "gallery/lean-sky-1600.webp",
+      "gallery/lean-sky-1200.webp",
+    ]);
+  });
+
+  it("copes with a 1600 largest copy and names without a width", () => {
+    expect(storedVariantPaths("gallery/ember-field-1600.webp")).toHaveLength(3);
+    expect(storedVariantPaths("gallery/ember-field.webp")).toEqual(["gallery/ember-field.webp"]);
   });
 });

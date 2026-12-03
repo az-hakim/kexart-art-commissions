@@ -1,11 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
-import { processImage } from "@/lib/image-variants";
+import { processImage, storedVariantPaths } from "@/lib/image-variants";
 import { uniqueSlug } from "@/lib/slug";
 
 const BUCKET = "artworks";
 const FOLDER = "gallery";
-/** Every width `processImage` can write, used when removing an image again. */
-const CLEANUP_WIDTHS = [480, 960, 1600] as const;
 
 export type UploadedImage = {
   /** Storage path of the largest copy; gets published through `/img/*`. */
@@ -67,7 +65,5 @@ export async function uploadImage(file: File, title?: string): Promise<UploadedI
 /** Remove an image and every resized copy written beside it. */
 export async function removeImage(url: string) {
   if (!url || url.startsWith("/") || url.startsWith("http")) return;
-  const match = /^(.*)-\d+\.(?:jpe?g|png|webp)$/i.exec(url);
-  const paths = match ? CLEANUP_WIDTHS.map((width) => `${match[1]}-${width}.webp`) : [url];
-  await supabase.storage.from(BUCKET).remove(paths);
+  await supabase.storage.from(BUCKET).remove(storedVariantPaths(url));
 }
