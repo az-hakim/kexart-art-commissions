@@ -28,6 +28,22 @@ export const Route = createFileRoute("/_authenticated/admin/gallery")({
 });
 
 type Draft = Omit<Artwork, "id" | "created_at" | "deleted_at"> & { id?: string };
+
+/**
+ * `image_width` / `image_height` are real columns that the generated Supabase
+ * types don't list yet (the schema is shared with another app and is deliberately
+ * not regenerated), so artwork writes go through this narrow shape.
+ */
+const artworksTable = (
+  supabase as unknown as {
+    from: (table: "artworks") => {
+      update: (values: Record<string, unknown>) => {
+        eq: (column: string, value: string) => Promise<{ error: { message: string } | null }>;
+      };
+      insert: (values: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+    };
+  }
+).from("artworks");
 const empty: Draft = {
   title: "",
   category: "Abstract",
@@ -290,14 +306,20 @@ function ArtworkForm({ initial, onDone }: { initial: Draft; onDone: () => void }
     e.preventDefault();
     setBusy(true);
     try {
-      let image_url = d.image_url;
-      if (file) image_url = await uploadImage(file);
+      const uploaded = file ? await uploadImage(file, d.title) : null;
+      const image_url = uploaded?.url ?? d.image_url;
       if (!image_url) throw new Error("Please choose an image");
       const { id, ...rest } = d;
-      const payload = { ...rest, image_url };
+      // New uploads store the real size of their largest WebP copy so the grid and
+      // detail page can reserve space before the image loads.
+      const payload = {
+        ...rest,
+        image_url,
+        ...(uploaded ? { image_width: uploaded.width, image_height: uploaded.height } : {}),
+      };
       const { error } = id
-        ? await supabase.from("artworks").update(payload).eq("id", id)
-        : await supabase.from("artworks").insert(payload);
+        ? await artworksTable.update(payload).eq("id", id)
+        : await artworksTable.insert(payload);
       if (error) throw error;
       toast.success("Artwork saved");
       onDone();
@@ -323,7 +345,7 @@ function ArtworkForm({ initial, onDone }: { initial: Draft; onDone: () => void }
         />
       </div>
       {d.id ? (
-        <ExtraPhotos artworkId={d.id} />
+        <ExtraPhotos artworkId={d.id} title={d.title} />
       ) : (
         <p className="text-xs text-muted-foreground">Save first to add more photos.</p>
       )}
@@ -406,7 +428,7 @@ function ArtworkForm({ initial, onDone }: { initial: Draft; onDone: () => void }
   );
 }
 
-function ExtraPhotos({ artworkId }: { artworkId: string }) {
+function ExtraPhotos({ artworkId, title }: { artworkId: string; title: string }) {
   const qc = useQueryClient();
   const key = ["admin-artwork-images", artworkId];
   const { data = [] } = useQuery({
@@ -432,10 +454,10 @@ function ExtraPhotos({ artworkId }: { artworkId: string }) {
     setBusy(true);
     try {
       for (const [i, f] of Array.from(files).entries()) {
-        const image_url = await uploadImage(f);
+        const { url } = await uploadImage(f, title);
         const { error } = await supabase
           .from("artwork_images")
-          .insert({ artwork_id: artworkId, image_url, sort_order: data.length + i + 1 });
+          .insert({ artwork_id: artworkId, image_url: url, sort_order: data.length + i + 1 });
         if (error) throw error;
       }
       refresh();

@@ -117,12 +117,14 @@ Per-route `head()` metadata exists on every page and `robots.txt` is present, bu
 is no `sitemap.xml`, no canonical URLs, no OG image per artwork and no JSON-LD
 (`VisualArtwork` / `Person` / `WebSite`).
 
-### 14. Images are not optimised — Open (Phase 2)
+### 14. Images are not optimised — Fixed
 
-Uploads store the original file with no compression or variants; the client-side
-pipeline described in `AGENTS.md` §8 (480/960/1600 px webp) does not exist. Cards set
-`width`/`height` and `loading="lazy"`, but stored dimensions are not recorded and the
-artwork detail hero has no explicit aspect ratio, so it can shift layout.
+Gallery uploads now run through `src/lib/image-variants.ts`: the browser resizes the
+photo to 480 / 960 / largest (max 1600, or 960 when the original is small) WebP copies
+at quality 80, `src/lib/upload.ts` stores them as `gallery/<slug>-<width>.webp` and
+records the largest copy's real size in `artworks.image_width` / `image_height`. Cards
+and the detail hero therefore share the same `srcset` plus explicit width/height, and
+`removeImage` clears every resized copy when a work is deleted.
 
 ### 15. Alt text is optional — Open (Phase 2)
 

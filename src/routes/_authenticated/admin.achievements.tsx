@@ -132,8 +132,8 @@ function Row({ a, onChange }: { a: Achievement; onChange: () => void }) {
   async function upload(file?: File) {
     if (!file) return;
     try {
-      const path = await uploadImage(file);
-      setD({ ...d, image_url: path });
+      const { url } = await uploadImage(file, d.title);
+      setD({ ...d, image_url: url });
       toast.success("Photo uploaded — remember to save");
     } catch (err) {
       toast.error((err as Error).message);
