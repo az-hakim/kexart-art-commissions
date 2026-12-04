@@ -7,13 +7,7 @@ import { Turnstile } from "@/components/Turnstile";
 /** Mirrors the widget: a CAPTCHA is required only when a site key is configured. */
 const captchaRequired = Boolean(import.meta.env["VITE_TURNSTILE_SITE_KEY"]);
 
-const inquiryTypes = [
-  "Purchase Inquiry",
-  "Portrait Commission",
-  "Abstract Piece",
-  "Custom Work",
-  "General Inquiry",
-];
+const baseInquiryTypes = ["Portrait", "Abstract", "Custom Size", "General Inquiry"];
 
 export function CommissionForm({
   artworkId,
@@ -25,6 +19,13 @@ export function CommissionForm({
   const [submitted, setSubmitted] = useState<{ link: string | null; emailed: boolean } | null>(
     null,
   );
+  // Work pages pass a purchase/custom type that isn't one of the standard pills;
+  // keep it selectable so those inquiries still read correctly.
+  const inquiryTypes =
+    defaultType && !baseInquiryTypes.includes(defaultType)
+      ? [defaultType, ...baseInquiryTypes]
+      : baseInquiryTypes;
+  const [inquiryType, setInquiryType] = useState(defaultType ?? "Portrait");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState("");
@@ -39,7 +40,7 @@ export function CommissionForm({
         data: {
           name: String(f.get("name") ?? ""),
           email: String(f.get("email") ?? ""),
-          inquiryType: String(f.get("type") ?? "General Inquiry"),
+          inquiryType,
           message: String(f.get("message") ?? ""),
           artworkId: artworkId ?? null,
           website: String(f.get("website") ?? ""),
@@ -147,24 +148,28 @@ export function CommissionForm({
           className="min-h-11 w-full border-b border-input bg-transparent pb-2 text-base transition-colors focus:border-accent focus:outline-none md:text-sm"
         />
       </div>
-      <div>
-        <label
-          htmlFor="type"
-          className="mb-2 block text-xs uppercase tracking-wider text-muted-foreground"
-        >
+      <fieldset>
+        <legend className="mb-2.5 block text-xs uppercase tracking-wider text-muted-foreground">
           Inquiry Type
-        </label>
-        <select
-          id="type"
-          name="type"
-          defaultValue={defaultType ?? "Portrait Commission"}
-          className="min-h-11 w-full border-b border-input bg-transparent pb-2 text-base text-muted-foreground transition-colors focus:border-accent focus:outline-none md:text-sm"
-        >
+        </legend>
+        <div className="flex flex-wrap gap-2">
           {inquiryTypes.map((t) => (
-            <option key={t}>{t}</option>
+            <button
+              key={t}
+              type="button"
+              aria-pressed={inquiryType === t}
+              onClick={() => setInquiryType(t)}
+              className={
+                inquiryType === t
+                  ? "min-h-10 rounded-full bg-primary px-4 py-2.5 text-xs uppercase tracking-wider text-primary-foreground"
+                  : "min-h-10 rounded-full border border-foreground/15 px-4 py-2.5 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
+              }
+            >
+              {t}
+            </button>
           ))}
-        </select>
-      </div>
+        </div>
+      </fieldset>
       <div>
         <label
           htmlFor="message"
@@ -191,6 +196,9 @@ export function CommissionForm({
       >
         {sending ? "Sending..." : "Send Inquiry"}
       </button>
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        I reply to every inquiry within 48 hours.
+      </p>
       {error && (
         <p className="text-sm text-destructive" role="alert">
           {error}
